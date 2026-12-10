@@ -523,7 +523,7 @@ export default function PublicarServico() {
         ← Voltar para Meus serviços
       </Link>
 
-      <form className="cartao perfil" onSubmit={aoEnviar}>
+      <form className="cartao perfil perfil--publicar" onSubmit={aoEnviar}>
         <div>
           <h2>Publicar serviço</h2>
           <p className="muted">Preencha os dados da oportunidade para trabalhadores da região</p>
@@ -535,184 +535,185 @@ export default function PublicarServico() {
           </p>
         )}
 
-        <label className="campo">
-          Título do serviço
-          <input
-            type="text"
-            placeholder="Ex.: Reposição de estoque, Apoio de carga..."
-            maxLength={120}
-            {...campo('titulo')}
-            required
-          />
-        </label>
-
-        <div className="grade-form">
+        <div className="publicar__secao">
           <label className="campo">
-            Categoria
-            <select {...campo('categoriaId')} disabled={carregandoDados} required>
-              <option value="">Selecione</option>
-              {categorias.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nome}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="campo">
-            Valor oferecido (R$)
+            Título do serviço
             <input
-              type="number"
-              min="1"
-              step="0.01"
-              placeholder="120.00"
-              {...campo('valor')}
+              type="text"
+              placeholder="Ex.: Reposição de estoque, Apoio de carga..."
+              maxLength={120}
+              {...campo('titulo')}
               required
             />
           </label>
 
-          <label className="campo">
-            Data e hora de início
-            <input type="datetime-local" {...campo('inicioEm')} required />
-          </label>
+          <div className="grade-form">
+            <label className="campo">
+              Categoria
+              <select {...campo('categoriaId')} disabled={carregandoDados} required>
+                <option value="">Selecione</option>
+                {categorias.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <label className="campo">
-            Duração estimada (minutos)
-            <input
-              type="number"
-              min="15"
-              step="15"
-              {...campo('duracaoEstimadaMin')}
-              required
-            />
-          </label>
+            <label className="campo">
+              Valor oferecido (R$)
+              <input
+                type="number"
+                min="1"
+                step="0.01"
+                placeholder="120.00"
+                {...campo('valor')}
+                required
+              />
+            </label>
+
+            <label className="campo">
+              Data e hora de início
+              <input type="datetime-local" {...campo('inicioEm')} required />
+            </label>
+
+            <label className="campo">
+              Duração estimada (minutos)
+              <input
+                type="number"
+                min="15"
+                step="15"
+                {...campo('duracaoEstimadaMin')}
+                required
+              />
+            </label>
+          </div>
         </div>
 
-        <div>
-          <h3>Local do serviço</h3>
-          <p className="muted">
-            Digite o CEP para preencher automaticamente. O endereço completo só é liberado ao trabalhador após o aceite.
-          </p>
-        </div>
+        <div className="publicar__secao">
+          <div>
+            <h3>Local do serviço</h3>
+            <p className="muted">
+              Digite o CEP para preencher automaticamente. O endereço completo só é liberado ao trabalhador após o aceite.
+            </p>
+          </div>
 
-        <div className="grade-form">
-          <label className="campo">
-            CEP {buscandoCep && <span className="muted">(buscando...)</span>}
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="00000-000"
-              maxLength={9}
-              value={form.cep}
-              onChange={aoDigitarCep}
+          <div className="grade-form">
+            <label className="campo">
+              CEP {buscandoCep && <span className="muted">(buscando...)</span>}
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="00000-000"
+                maxLength={9}
+                value={form.cep}
+                onChange={aoDigitarCep}
+              />
+            </label>
+
+            <label className="campo">
+              Região / Bairro no sistema
+              <select value={form.bairroId} onChange={aoMudarBairro} disabled={carregandoDados} required>
+                <option value="">Selecione</option>
+                {bairros.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.nome}
+                  </option>
+                ))}
+              </select>
+              {bairroRealDiferente && (
+                <span className="muted pequeno">
+                  Bairro do CEP: <strong>{form.bairroReal}</strong> (vinculado à região mais próxima:{' '}
+                  {bairroSelecionado.nome})
+                </span>
+              )}
+            </label>
+
+            <CampoEnderecoAutocomplete
+              value={form.rua}
+              onChange={(e) => setForm((prev) => ({ ...prev, rua: e.target.value }))}
+              buscando={buscandoSugestoesRua}
+              sugestoes={sugestoesRua}
+              onSelecionarSugestao={selecionarSugestaoRua}
             />
-          </label>
 
-          <label className="campo">
-            Região / Bairro no sistema
-            <select value={form.bairroId} onChange={aoMudarBairro} disabled={carregandoDados} required>
-              <option value="">Selecione</option>
-              {bairros.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.nome}
-                </option>
-              ))}
-            </select>
-            {bairroRealDiferente && (
-              <span className="muted pequeno">
-                Bairro do CEP: <strong>{form.bairroReal}</strong> (vinculado à região mais próxima:{' '}
-                {bairroSelecionado.nome})
-              </span>
-            )}
-          </label>
+            <label className="campo">
+              Número
+              <input
+                ref={numeroInputRef}
+                type="text"
+                placeholder="Ex.: 142 ou S/N"
+                maxLength={20}
+                value={form.numero}
+                onChange={(e) => setForm((prev) => ({ ...prev, numero: e.target.value }))}
+                onBlur={aoSairDoNumero}
+              />
+            </label>
 
-          <CampoEnderecoAutocomplete
-            value={form.rua}
-            onChange={(e) => setForm((prev) => ({ ...prev, rua: e.target.value }))}
-            buscando={buscandoSugestoesRua}
-            sugestoes={sugestoesRua}
-            onSelecionarSugestao={selecionarSugestaoRua}
+            <label className="campo">
+              Complemento / Referência (opcional)
+              <input
+                type="text"
+                placeholder="Loja 2, Sala 304, portão azul..."
+                maxLength={80}
+                {...campo('complemento')}
+              />
+            </label>
+
+            <label className="campo">
+              Cidade / UF
+              <input type="text" value={`${form.cidade} - ${form.uf}`} readOnly disabled />
+            </label>
+          </div>
+
+          <MapaPublicarServico
+            centroMapa={centroMapa}
+            zoomMapa={zoomMapa}
+            ponto={ponto}
+            pontoExato={pontoExato}
+            camadaMapa={camadaMapa}
+            onMudarCamada={setCamadaMapa}
+            buscandoEndereco={buscandoEndereco}
+            buscandoCep={buscandoCep}
+            onLocalizarNoMapa={() => localizarNoMapa()}
+            onUsarGps={usarLocalizacaoAtual}
+            onPreencherPeloPino={async () => {
+              const ok = await preencherEnderecoPorCoordenada(ponto.latitude, ponto.longitude, true);
+              setAvisoMapa(
+                ok
+                  ? 'Endereço atualizado a partir do pino no mapa!'
+                  : 'Não foi possível obter a rua exata nesse ponto.'
+              );
+            }}
+            sugestoes={sugestoes}
+            onSelecionarSugestaoMapa={(item) => {
+              setPonto({ latitude: item.latitude, longitude: item.longitude });
+              setPontoExato(true);
+              setZoomMapa(17);
+              setSugestoes([]);
+              sincronizarBairroPorPonto(item.latitude, item.longitude, form.bairroReal);
+              setAvisoMapa('Ponto selecionado! Você pode arrastar o pino para ajuste fino.');
+            }}
+            onMarcarNoMapa={marcarNoMapa}
+            avisoMapa={avisoMapa}
+            enderecoPreview={enderecoPreview}
           />
+        </div>
 
+        <div className="publicar__secao">
           <label className="campo">
-            Número
-            <input
-              ref={numeroInputRef}
-              type="text"
-              placeholder="Ex.: 142 ou S/N"
-              maxLength={20}
-              value={form.numero}
-              onChange={(e) => setForm((prev) => ({ ...prev, numero: e.target.value }))}
-              onBlur={aoSairDoNumero}
+            Descrição e requisitos (opcional)
+            <textarea
+              rows={4}
+              maxLength={500}
+              placeholder="Descreva as atividades, vestimenta ou detalhes importantes."
+              {...campo('descricao')}
             />
-          </label>
-
-          <label className="campo">
-            Complemento / Referência (opcional)
-            <input
-              type="text"
-              placeholder="Loja 2, Sala 304, portão azul..."
-              maxLength={80}
-              {...campo('complemento')}
-            />
-          </label>
-
-          <label className="campo">
-            Cidade / UF
-            <input
-              type="text"
-              value={`${form.cidade} - ${form.uf}`}
-              readOnly
-              disabled
-            />
+            <span className="contador">{form.descricao.length}/500</span>
           </label>
         </div>
 
-        <MapaPublicarServico
-          centroMapa={centroMapa}
-          zoomMapa={zoomMapa}
-          ponto={ponto}
-          pontoExato={pontoExato}
-          camadaMapa={camadaMapa}
-          onMudarCamada={setCamadaMapa}
-          buscandoEndereco={buscandoEndereco}
-          buscandoCep={buscandoCep}
-          onLocalizarNoMapa={() => localizarNoMapa()}
-          onUsarGps={usarLocalizacaoAtual}
-          onPreencherPeloPino={async () => {
-            const ok = await preencherEnderecoPorCoordenada(ponto.latitude, ponto.longitude, true);
-            setAvisoMapa(
-              ok
-                ? 'Endereço atualizado a partir do pino no mapa!'
-                : 'Não foi possível obter a rua exata nesse ponto.'
-            );
-          }}
-          sugestoes={sugestoes}
-          onSelecionarSugestaoMapa={(item) => {
-            setPonto({ latitude: item.latitude, longitude: item.longitude });
-            setPontoExato(true);
-            setZoomMapa(17);
-            setSugestoes([]);
-            sincronizarBairroPorPonto(item.latitude, item.longitude, form.bairroReal);
-            setAvisoMapa('Ponto selecionado! Você pode arrastar o pino para ajuste fino.');
-          }}
-          onMarcarNoMapa={marcarNoMapa}
-          avisoMapa={avisoMapa}
-          enderecoPreview={enderecoPreview}
-        />
-
-        <label className="campo">
-          Descrição e requisitos (opcional)
-          <textarea
-            rows={4}
-            maxLength={500}
-            placeholder="Descreva as atividades, vestimenta ou detalhes importantes."
-            {...campo('descricao')}
-          />
-          <span className="contador">{form.descricao.length}/500</span>
-        </label>
-
-        <div className="modal__acoes">
+        <div className="perfil__acoes-edicao">
           <Link to="/empresa/servicos" className="btn btn--secundario">
             Cancelar
           </Link>

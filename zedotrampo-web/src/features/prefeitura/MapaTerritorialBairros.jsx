@@ -53,18 +53,20 @@ export default function MapaTerritorialBairros({
       <div className="pagina__cabeca">
         <div>
           <h3>Observatório territorial por bairro</h3>
-          <p className="muted">Tamanho indica volume de atividade; cor indica taxa de absorção (aceitos ÷ publicados)</p>
+          <p className="muted">
+            Tamanho indica volume de atividade; cor indica taxa de absorção (aceitos ÷ publicados)
+          </p>
         </div>
         <div className="mapa-servico__controles">
           <div className="legenda-grafico">
             <span>
-              <i className="legenda-cor" style={{ background: '#1b8a4b' }} /> Alta absorção (≥75%)
+              <i className="legenda-cor" style={{ background: '#0f9d58' }} /> Alta absorção (≥75%)
             </span>
             <span>
-              <i className="legenda-cor" style={{ background: '#d97706' }} /> Moderada (45–74%)
+              <i className="legenda-cor" style={{ background: '#ea580c' }} /> Moderada (45–74%)
             </span>
             <span>
-              <i className="legenda-cor" style={{ background: '#e41e2b' }} /> Gap de oferta (&lt;45%)
+              <i className="legenda-cor" style={{ background: '#dc2626' }} /> Gap de oferta (&lt;45%)
             </span>
           </div>
 
@@ -137,7 +139,7 @@ export default function MapaTerritorialBairros({
                     center={[b.lat, b.lng]}
                     radius={ativa ? b.raioBolha + 4 : b.raioBolha}
                     pathOptions={{
-                      color: ativa ? '#16181d' : '#ffffff',
+                      color: ativa ? '#111318' : '#ffffff',
                       weight: ativa ? 3 : 2,
                       fillColor: b.cor,
                       fillOpacity: ativa ? 0.92 : 0.78,
@@ -160,7 +162,7 @@ export default function MapaTerritorialBairros({
           {bolhaSelecionada && (
             <div className="prefeitura__destaque-bairro">
               <div>
-                <strong>{bolhaSelecionada.bairro}</strong>
+                <strong className="prefeitura__destaque-titulo">{bolhaSelecionada.bairro}</strong>
                 <p className="muted pequeno">
                   Concluídos: <strong>{bolhaSelecionada.concluidos}</strong> · Publicados (30d):{' '}
                   <strong>{bolhaSelecionada.publicados}</strong> · Aceitos (30d):{' '}

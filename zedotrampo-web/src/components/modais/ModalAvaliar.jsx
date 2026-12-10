@@ -59,15 +59,17 @@ export default function ModalAvaliar({
 
   return (
     <Modal titulo="Avaliar serviço" onFechar={onFechar}>
-      <p className="muted">
+      <p className="modal__subtitulo">
         {servico.titulo}
         {nomeAvaliado ? ` · ${nomeAvaliado}` : ''}
       </p>
 
-      <div className="campo">
-        Como foi o serviço?
+      <div className="modal__destaque">
+        <span className="campo">Como foi o serviço?</span>
         <Estrelas valor={nota} onChange={setNota} />
-        <span className="muted">{nota ? `Nota: ${nota} de 5` : 'Escolha uma nota de 1 a 5'}</span>
+        <span className="muted pequeno">
+          {nota ? `Nota selecionada: ${nota} de 5` : 'Escolha uma nota de 1 a 5 estrelas'}
+        </span>
       </div>
 
       <div className="campo">
@@ -95,6 +97,7 @@ export default function ModalAvaliar({
         <textarea
           rows={3}
           maxLength={255}
+          placeholder="Conte como foi a experiência..."
           value={comentario}
           onChange={(e) => setComentario(e.target.value)}
         />

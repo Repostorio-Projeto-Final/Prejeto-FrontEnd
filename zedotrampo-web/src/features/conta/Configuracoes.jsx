@@ -82,7 +82,7 @@ export default function Configuracoes() {
 
         <div className="config-lista">
           <div className="config-item">
-            <div>
+            <div className="config-item__texto">
               <strong>Raio padrão de busca</strong>
               <p className="muted pequeno">
                 Distância inicial usada ao abrir a busca de serviços próximos
@@ -103,7 +103,7 @@ export default function Configuracoes() {
           </div>
 
           <label className="config-item config-item--toggle">
-            <div>
+            <div className="config-item__texto">
               <strong>Ativar GPS automaticamente ao buscar</strong>
               <p className="muted pequeno">
                 Tenta usar sua localização atual no navegador antes de cair no bairro selecionado
@@ -117,7 +117,7 @@ export default function Configuracoes() {
           </label>
 
           <label className="config-item config-item--toggle">
-            <div>
+            <div className="config-item__texto">
               <strong>Atualização automática da lista (15s)</strong>
               <p className="muted pequeno">
                 Atualiza vagas próximas em segundo plano sem exigir recarregar a página
@@ -131,7 +131,7 @@ export default function Configuracoes() {
           </label>
 
           <div className="config-item">
-            <div>
+            <div className="config-item__texto">
               <strong>Camada inicial do mapa de publicação</strong>
               <p className="muted pequeno">
                 Escolha entre visualização de ruas ou imagem de satélite ao marcar o local
@@ -170,7 +170,7 @@ export default function Configuracoes() {
 
         <div className="config-lista">
           <div className="config-item">
-            <div>
+            <div className="config-item__texto">
               <strong>Densidade das listas</strong>
               <p className="muted pequeno">
                 Compacta exibe mais itens na tela; confortável dá mais respiro entre informações
@@ -195,7 +195,7 @@ export default function Configuracoes() {
           </div>
 
           <label className="config-item config-item--toggle">
-            <div>
+            <div className="config-item__texto">
               <strong>Texto ampliado</strong>
               <p className="muted pequeno">
                 Aumenta levemente a escala base das fontes para facilitar a leitura rápida
@@ -209,7 +209,7 @@ export default function Configuracoes() {
           </label>
 
           <label className="config-item config-item--toggle">
-            <div>
+            <div className="config-item__texto">
               <strong>Reduzir animações</strong>
               <p className="muted pequeno">
                 Minimiza transições e animações de carregamento na interface
@@ -232,6 +232,7 @@ export default function Configuracoes() {
               {usuario?.nome ? `Sessão ativa: ${usuario.nome}` : 'Gerencie sua sessão neste navegador'}
             </p>
           </div>
+          <span className="config-badge">Conta</span>
         </div>
 
         <div className="config-acoes">

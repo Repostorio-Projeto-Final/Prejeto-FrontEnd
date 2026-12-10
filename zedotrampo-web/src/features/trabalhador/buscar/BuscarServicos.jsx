@@ -13,6 +13,14 @@ const RAIOS = [3, 5, 10, 20];
 const INTERVALO_ATUALIZACAO_MS = 15000;
 const DISTANCIA_MINIMA_ATUALIZAR_KM = 0.15; // 150 metros
 
+function normalizarTexto(valor) {
+  return String(valor || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 export default function BuscarServicos() {
   const navigate = useNavigate();
   const salvo = lerBusca();
@@ -28,6 +36,11 @@ export default function BuscarServicos() {
   const [tentativa, setTentativa] = useState(0);
   const [vistaMobile, setVistaMobile] = useState('lista'); // 'lista' | 'mapa'
 
+  // Filtros locais de descoberta (texto, categoria e ordenação)
+  const [buscaTexto, setBuscaTexto] = useState('');
+  const [categoriaAtiva, setCategoriaAtiva] = useState('TODAS');
+  const [ordenacao, setOrdenacao] = useState('DISTANCIA'); // 'DISTANCIA' | 'MAIOR_VALOR' | 'MAIS_CEDO'
+
   // Estado de GPS em tempo real
   const [modoGps, setModoGps] = useState(() => 'geolocation' in navigator && cfgSistema.gpsAutomatico !== false);
   const [gpsStatus, setGpsStatus] = useState(() =>
@@ -41,7 +54,7 @@ export default function BuscarServicos() {
   const ultimoCentroGpsRef = useRef(null);
   const itemRefs = useRef(new Map());
 
-  // Carrega lista de bairros (usada como plano B e seletor manual)
+  // Carrega lista de bairros (plano B e seletor manual)
   useEffect(() => {
     api
       .bairros()
@@ -156,6 +169,68 @@ export default function BuscarServicos() {
     return () => clearInterval(id);
   }, [centro, carregarServicos, cfgSistema.atualizacaoAutomatica]);
 
+  // Categorias dinâmicas extraídas dos serviços disponíveis no raio
+  const categoriasDisponiveis = useMemo(() => {
+    const mapa = new Map();
+    for (const s of servicos) {
+      const cat = String(s.categoria || '').trim();
+      if (!cat) continue;
+      mapa.set(cat, (mapa.get(cat) || 0) + 1);
+    }
+    return Array.from(mapa.entries())
+      .map(([nome, quantidade]) => ({ nome, quantidade }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }, [servicos]);
+
+  useEffect(() => {
+    if (categoriaAtiva === 'TODAS') return;
+    const aindaExiste = categoriasDisponiveis.some((c) => c.nome === categoriaAtiva);
+    if (!aindaExiste && servicos.length > 0) {
+      setCategoriaAtiva('TODAS');
+    }
+  }, [categoriasDisponiveis, categoriaAtiva, servicos.length]);
+
+  const servicosFiltrados = useMemo(() => {
+    const termo = normalizarTexto(buscaTexto);
+
+    const filtrados = servicos.filter((s) => {
+      if (categoriaAtiva !== 'TODAS' && String(s.categoria || '').trim() !== categoriaAtiva) {
+        return false;
+      }
+      if (!termo) return true;
+
+      const alvo = normalizarTexto(
+        [s.titulo, s.empresa, s.bairro, s.categoria, s.descricao].filter(Boolean).join(' ')
+      );
+      return alvo.includes(termo);
+    });
+
+    const ordenados = [...filtrados];
+    if (ordenacao === 'MAIOR_VALOR') {
+      ordenados.sort((a, b) => (Number(b.valor) || 0) - (Number(a.valor) || 0));
+    } else if (ordenacao === 'MAIS_CEDO') {
+      ordenados.sort((a, b) => {
+        const ta = a.inicioEm ? new Date(a.inicioEm).getTime() : Number.MAX_SAFE_INTEGER;
+        const tb = b.inicioEm ? new Date(b.inicioEm).getTime() : Number.MAX_SAFE_INTEGER;
+        return ta - tb;
+      });
+    } else {
+      ordenados.sort((a, b) => {
+        const da = a.distanciaKm != null ? Number(a.distanciaKm) : Number.MAX_SAFE_INTEGER;
+        const db = b.distanciaKm != null ? Number(b.distanciaKm) : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      });
+    }
+
+    return ordenados;
+  }, [servicos, buscaTexto, categoriaAtiva, ordenacao]);
+
+  useEffect(() => {
+    if (selecionadoId == null) return;
+    const visivel = servicosFiltrados.some((s) => s.id === selecionadoId);
+    if (!visivel) setSelecionadoId(null);
+  }, [servicosFiltrados, selecionadoId]);
+
   useEffect(() => {
     if (selecionadoId == null || vistaMobile !== 'lista') return;
     const el = itemRefs.current.get(selecionadoId);
@@ -194,6 +269,12 @@ export default function BuscarServicos() {
     salvarBusca({ raio: r });
   }
 
+  function limparFiltros() {
+    setBuscaTexto('');
+    setCategoriaAtiva('TODAS');
+    setOrdenacao('DISTANCIA');
+  }
+
   function abrir(servico) {
     if (!servico) return;
     navigate(`/servicos/${servico.id}`, {
@@ -211,21 +292,31 @@ export default function BuscarServicos() {
   }
 
   const proximoRaio = RAIOS.find((r) => r > raio);
+  const temFiltroAtivo = Boolean(buscaTexto.trim()) || categoriaAtiva !== 'TODAS';
 
   return (
     <div className={`pagina busca-pagina--mobile-${vistaMobile}`}>
-      <div className="pagina__cabeca">
-        <div>
-          <h2>Serviços perto de você</h2>
-          <p className="muted">
-            Ordenados por distância a partir de {centro?.nome ?? '...'}
-            {atualizadoEm &&
-              ` · Atualizado às ${atualizadoEm.toLocaleTimeString('pt-BR', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-              })}`}
-          </p>
+      <div className="busca__cabeca">
+        <div className="busca__titulo-linha">
+          <div>
+            <h2>Serviços perto de você</h2>
+            <p className="muted">
+              Ponto de busca: <strong>{centro?.nome ?? '...'}</strong>
+              {atualizadoEm &&
+                ` · Atualizado às ${atualizadoEm.toLocaleTimeString('pt-BR', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                })}`}
+            </p>
+          </div>
+
+          {estado === 'ok' && (
+            <span className="busca__contador" aria-live="polite">
+              {servicosFiltrados.length}{' '}
+              {servicosFiltrados.length === 1 ? 'serviço disponível' : 'serviços disponíveis'}
+            </span>
+          )}
         </div>
 
         <FiltrosBusca
@@ -239,6 +330,16 @@ export default function BuscarServicos() {
           raios={RAIOS}
           raio={raio}
           onMudarRaio={mudarRaio}
+          buscaTexto={buscaTexto}
+          onMudarBuscaTexto={setBuscaTexto}
+          categorias={categoriasDisponiveis}
+          totalServicos={servicos.length}
+          categoriaAtiva={categoriaAtiva}
+          onMudarCategoria={setCategoriaAtiva}
+          ordenacao={ordenacao}
+          onMudarOrdenacao={setOrdenacao}
+          temFiltroAtivo={temFiltroAtivo}
+          onLimparFiltros={limparFiltros}
         />
       </div>
 
@@ -251,7 +352,7 @@ export default function BuscarServicos() {
           className={`mobile-alternancia__btn ${vistaMobile === 'lista' ? 'is-ativo' : ''}`}
           onClick={() => setVistaMobile('lista')}
         >
-          Lista ({estado === 'ok' ? servicos.length : '…'})
+          Lista ({estado === 'ok' ? servicosFiltrados.length : '…'})
         </button>
         <button
           type="button"
@@ -287,7 +388,7 @@ export default function BuscarServicos() {
           {estado === 'ok' && servicos.length === 0 && (
             <div className="estado cartao">
               <h3>Nenhum serviço no seu raio</h3>
-              <p>Não há serviços abertos agora. Tente aumentar o raio de deslocamento.</p>
+              <p>Não há serviços abertos agora em {raio} km. Tente ampliar o raio de busca.</p>
               {proximoRaio && (
                 <button type="button" className="btn btn--primario" onClick={() => mudarRaio(proximoRaio)}>
                   Aumentar raio para {proximoRaio} km
@@ -296,8 +397,21 @@ export default function BuscarServicos() {
             </div>
           )}
 
+          {estado === 'ok' && servicos.length > 0 && servicosFiltrados.length === 0 && (
+            <div className="estado cartao">
+              <h3>Nenhum serviço combina com os filtros</h3>
+              <p>
+                Existem {servicos.length} {servicos.length === 1 ? 'serviço' : 'serviços'} neste raio, mas nenhum
+                corresponde à busca atual.
+              </p>
+              <button type="button" className="btn btn--primario" onClick={limparFiltros}>
+                Limpar filtros
+              </button>
+            </div>
+          )}
+
           {estado === 'ok' &&
-            servicos.map((s) => (
+            servicosFiltrados.map((s) => (
               <CardServicoBusca
                 key={s.id}
                 servico={s}
@@ -317,7 +431,7 @@ export default function BuscarServicos() {
             <RadarMapa
               centro={centro}
               raioKm={raio}
-              servicos={estado === 'ok' ? servicos : []}
+              servicos={estado === 'ok' ? servicosFiltrados : []}
               selecionadoId={selecionadoId}
               minhaPosicao={minhaPosicao}
               usandoGps={usandoGps}

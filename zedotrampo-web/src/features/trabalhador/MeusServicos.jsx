@@ -136,16 +136,19 @@ export default function MeusServicos() {
                   <StatusSelo status={s.status} />
                   <strong className="valor">{moeda(s.valor)}</strong>
                 </div>
-                <h3>{s.titulo}</h3>
-                <p className="muted">
-                  {s.empresa}, {s.bairro}
-                </p>
-                {s.endereco && (
-                  <p className="muted pequeno">
-                    Local: <strong>{s.endereco}</strong>
+
+                <div className="meu__corpo">
+                  <h3>{s.titulo}</h3>
+                  <p className="muted">
+                    {s.empresa}, {s.bairro}
                   </p>
-                )}
-                <p className="muted">{dataHora(s.inicioEm)}</p>
+                  {s.endereco && (
+                    <p className="meu__local">
+                      Local: <strong>{s.endereco}</strong>
+                    </p>
+                  )}
+                  <p className="muted pequeno">{dataHora(s.inicioEm)}</p>
+                </div>
 
                 <div className="meu__acoes">
                   {urlWhatsApp && (
@@ -185,7 +188,7 @@ export default function MeusServicos() {
                   )}
                   {s.status === 'CONCLUIDO' &&
                     (jaAvaliou(usuario.usuarioId, s.id) ? (
-                      <span className="muted">Avaliado</span>
+                      <span className="meu__avaliado">Avaliado</span>
                     ) : (
                       <button
                         type="button"

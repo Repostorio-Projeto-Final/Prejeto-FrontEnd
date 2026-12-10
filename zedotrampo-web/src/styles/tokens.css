@@ -1,34 +1,86 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-  /* Laranja principal com contraste adequado para texto branco em botões/badges */
-  --laranja: #c2410c;
-  --laranja-escuro: #9a3412;
-  --laranja-claro: #ffedd5;
-  /* Aliases --vermelho* mantidos para compatibilidade sem alterar o visual */
-  --vermelho: var(--laranja);
-  --vermelho-escuro: var(--laranja-escuro);
-  --vermelho-claro: var(--laranja-claro);
+  /* ==========================================================================
+     Design System Base — Estilo Figma + Identidade Laranja & Grafite
+     ========================================================================== */
 
-  /* Superfícies neutras quentes e tinta escura de alta leitura */
-  --tinta: #18181b;
-  --muted: #57534e;
-  --linha: #e4e2dd;
-  --fundo: #f7f5f2;
+  /* Tipografia */
+  --fonte-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Identidade principal: Laranja vibrante + Grafite de alto contraste */
+  --laranja-principal: #ea580c;
+  --laranja-hover: #c2410c;
+  --laranja-brilho: #ff7a1a;
+  --laranja-suave: #fff3e6;
+  --laranja-borda: #fdba74;
+  --laranja-texto-suave: #9a3412;
+  --texto-no-laranja: #ffffff;
+
+  /* Mapeamento automático para todos os módulos do sistema */
+  --amarelo: var(--laranja-principal);
+  --amarelo-escuro: var(--laranja-hover);
+  --amarelo-suave: var(--laranja-suave);
+  --amarelo-borda: var(--laranja-borda);
+  --texto-no-amarelo: var(--texto-no-laranja);
+
+  --grafite: #111318;
+  --grafite-hover: #232730;
+
+  /* Superfícies neutras frias e bordas hairline estilo Figma */
+  --tinta: #111318;
+  --tinta-secundaria: #374151;
+  --muted: #64748b;
+  --muted-claro: #94a3b8;
+  --linha: #e2e5ec;
+  --linha-forte: #cbd2df;
+  --fundo: #f4f5f7;
+  --superficie-sutil: #f8f9fb;
   --branco: #ffffff;
 
-  /* Cores complementares e semânticas */
+  /* Cores semânticas e de apoio (Figma UI + Mapas) */
+  --azul-figma: #0d99ff;
   --azul-rota: #2563eb;
   --azul-escuro: #1d4ed8;
-  --azul-claro: #dbeafe;
-  --petroleo: #0f766e;
-  --verde: #15803d;
-  --verde-claro: #dcfce7;
-  --ambar-claro: #fef3c7;
-  --ambar-texto: #92400e;
+  --azul-claro: #ebf5ff;
 
-  --raio: 10px;
-  --sombra: 0 1px 2px rgba(24, 24, 27, 0.06), 0 4px 16px rgba(24, 24, 27, 0.05);
+  --petroleo: #0f766e;
+  --verde: #0f9d58;
+  --verde-escuro: #0b7a43;
+  --verde-claro: #e6f7ee;
+
+  --estrela: #f59e0b;
+  --ambar-claro: #ffedd5;
+  --ambar-texto: #9a3412;
+
+  --erro: #dc2626;
+  --erro-escuro: #b91c1c;
+  --erro-claro: #fee2e2;
+
+  /* Aliases de compatibilidade para módulos existentes */
+  --laranja: var(--laranja-principal);
+  --laranja-escuro: var(--laranja-hover);
+  --laranja-claro: var(--laranja-suave);
+  --vermelho: var(--laranja-principal);
+  --vermelho-escuro: var(--laranja-hover);
+  --vermelho-claro: var(--laranja-suave);
+
+  /* Raios de borda */
+  --raio-xs: 6px;
+  --raio-sm: 8px;
+  --raio: 12px;
+  --raio-lg: 16px;
+  --raio-xl: 20px;
+  --raio-pill: 999px;
+
+  /* Elevação limpa estilo Figma */
+  --sombra-xs: 0 1px 2px rgba(17, 19, 24, 0.05);
+  --sombra: 0 1px 3px rgba(17, 19, 24, 0.06), 0 4px 14px rgba(17, 19, 24, 0.04);
+  --sombra-md: 0 6px 20px rgba(17, 19, 24, 0.08), 0 2px 6px rgba(17, 19, 24, 0.04);
+  --sombra-lg: 0 16px 40px rgba(17, 19, 24, 0.14), 0 4px 12px rgba(17, 19, 24, 0.06);
+  --sombra-amarela: 0 4px 14px rgba(234, 88, 12, 0.32);
+
   color-scheme: light;
 }
 

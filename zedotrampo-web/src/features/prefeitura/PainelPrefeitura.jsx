@@ -20,40 +20,39 @@ const SECOES = [
 
 const CENTRO_RIO_PADRAO = { latitude: -22.9068, longitude: -43.1729 };
 
-// Coordenadas de referência para bairros frequentes caso o endpoint de estatísticas não retorne lat/lng
 const COORD_BAIRROS_REF = {
   'santa cruz': { lat: -22.9204, lng: -43.6852 },
   'campo grande': { lat: -22.9029, lng: -43.5618 },
-  'bangu': { lat: -22.8764, lng: -43.4658 },
-  'realengo': { lat: -22.8768, lng: -43.4316 },
-  'madureira': { lat: -22.8712, lng: -43.3412 },
+  bangu: { lat: -22.8764, lng: -43.4658 },
+  realengo: { lat: -22.8768, lng: -43.4316 },
+  madureira: { lat: -22.8712, lng: -43.3412 },
   'barra da tijuca': { lat: -23.0003, lng: -43.3659 },
-  'jacarepagua': { lat: -22.9369, lng: -43.3596 },
-  'jacarepaguá': { lat: -22.9369, lng: -43.3596 },
-  'tijuca': { lat: -22.9248, lng: -43.2329 },
-  'centro': { lat: -22.9035, lng: -43.1777 },
-  'copacabana': { lat: -22.9699, lng: -43.1869 },
-  'ipanema': { lat: -22.9838, lng: -43.2049 },
-  'leblon': { lat: -22.9844, lng: -43.2248 },
-  'botafogo': { lat: -22.9512, lng: -43.1808 },
-  'flamengo': { lat: -22.9335, lng: -43.1766 },
-  'penha': { lat: -22.8427, lng: -43.2775 },
-  'iraja': { lat: -22.8318, lng: -43.3248 },
-  'irajá': { lat: -22.8318, lng: -43.3248 },
-  'pavuna': { lat: -22.8058, lng: -43.3646 },
-  'guaratiba': { lat: -22.9636, lng: -43.5882 },
-  'sepetiba': { lat: -22.9685, lng: -43.7025 },
-  'paciencia': { lat: -22.8998, lng: -43.6254 },
-  'paciência': { lat: -22.8998, lng: -43.6254 },
-  'cosmos': { lat: -22.8937, lng: -43.6064 },
-  'inhoaiba': { lat: -22.8851, lng: -43.5754 },
-  'inhoaíba': { lat: -22.8851, lng: -43.5754 },
+  jacarepagua: { lat: -22.9369, lng: -43.3596 },
+  jacarepaguá: { lat: -22.9369, lng: -43.3596 },
+  tijuca: { lat: -22.9248, lng: -43.2329 },
+  centro: { lat: -22.9035, lng: -43.1777 },
+  copacabana: { lat: -22.9699, lng: -43.1869 },
+  ipanema: { lat: -22.9838, lng: -43.2049 },
+  leblon: { lat: -22.9844, lng: -43.2248 },
+  botafogo: { lat: -22.9512, lng: -43.1808 },
+  flamengo: { lat: -22.9335, lng: -43.1766 },
+  penha: { lat: -22.8427, lng: -43.2775 },
+  iraja: { lat: -22.8318, lng: -43.3248 },
+  irajá: { lat: -22.8318, lng: -43.3248 },
+  pavuna: { lat: -22.8058, lng: -43.3646 },
+  guaratiba: { lat: -22.9636, lng: -43.5882 },
+  sepetiba: { lat: -22.9685, lng: -43.7025 },
+  paciencia: { lat: -22.8998, lng: -43.6254 },
+  paciência: { lat: -22.8998, lng: -43.6254 },
+  cosmos: { lat: -22.8937, lng: -43.6064 },
+  inhoaiba: { lat: -22.8851, lng: -43.5754 },
+  inhoaíba: { lat: -22.8851, lng: -43.5754 },
 };
 
 function normalizarBairro(nome) {
   return String(nome || '')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
 }
@@ -79,9 +78,9 @@ function resolverCoordenadaBairro(nomeBairro, mapaCatalogo, indiceFallback, tota
 }
 
 function corPorDemanda(pctAceite) {
-  if (pctAceite >= 75) return '#1b8a4b';
-  if (pctAceite >= 45) return '#d97706';
-  return '#e41e2b';
+  if (pctAceite >= 75) return '#0f9d58';
+  if (pctAceite >= 45) return '#ea580c';
+  return '#dc2626';
 }
 
 export default function PainelPrefeitura() {
@@ -295,7 +294,7 @@ export default function PainelPrefeitura() {
     <div className="prefeitura">
       <aside className="prefeitura__menu" aria-label="Menu do painel da prefeitura">
         <div className="prefeitura__titulo-menu">
-          <span className="muted pequeno">Gestão Municipal</span>
+          <span className="prefeitura__badge">Gestão Municipal</span>
           <strong>Observatório Local</strong>
         </div>
         <nav className="prefeitura__nav">

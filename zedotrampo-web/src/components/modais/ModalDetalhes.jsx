@@ -15,11 +15,12 @@ export default function ModalDetalhes({ servico, onFechar }) {
 
   return (
     <Modal titulo={servico.titulo} onFechar={onFechar}>
-      <div>
+      <div className="modal__selos">
         <StatusSelo status={servico.status} />
         {servico.categoria && <span className="selo selo--cinza">{servico.categoria}</span>}
       </div>
-      <p className="muted">
+
+      <p className="modal__subtitulo">
         {servico.empresa}, {servico.bairro}
       </p>
 
@@ -33,10 +34,10 @@ export default function ModalDetalhes({ servico, onFechar }) {
       </dl>
 
       {servico.descricao && (
-        <>
-          <h4>Descrição</h4>
+        <div className="modal__descricao">
+          <h4>Descrição do serviço</h4>
           <p>{servico.descricao}</p>
-        </>
+        </div>
       )}
 
       {liberado &&

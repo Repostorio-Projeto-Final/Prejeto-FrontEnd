@@ -48,24 +48,40 @@ export default function Login() {
   return (
     <AuthLayout>
       <form className="cartao cartao--form" onSubmit={aoEnviar}>
-        <h2>Entrar</h2>
+        <div className="auth__cabeca">
+          <h2>Entrar</h2>
+          <p className="auth__subtitulo">Acesse sua conta para continuar</p>
+        </div>
+
         {erro && (
           <p className="alerta alerta--erro" role="alert">
             {erro}
           </p>
         )}
+
         <label className="campo">
           E-mail
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+          <input
+            type="email"
+            placeholder="voce@exemplo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus
+          />
         </label>
+
         <CampoSenha
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
+          placeholder="Digite sua senha"
           autoComplete="current-password"
         />
+
         <button className="btn btn--primario btn--cheio" disabled={enviando}>
           {enviando ? 'Entrando...' : 'Entrar'}
         </button>
+
         <p className="rodape-form">
           Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
         </p>

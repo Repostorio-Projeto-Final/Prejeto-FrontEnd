@@ -7,8 +7,8 @@
   border-radius: 16px;
   overflow: hidden;
   background: #eaeef0;
-  border: 1px solid var(--linha);
-  box-shadow: var(--sombra);
+  border: 1px solid var(--linha, #e2e5ec);
+  box-shadow: var(--sombra, 0 2px 10px rgba(22, 24, 29, 0.06));
 }
 
 .mapa-leaflet {
@@ -22,22 +22,31 @@
   left: 12px;
   top: 12px;
   z-index: 500;
-  background: var(--branco);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  color: var(--tinta, #16181d);
+  border: 1px solid var(--linha, #e2e5ec);
   padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: var(--sombra);
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 12px rgba(22, 24, 29, 0.1);
+}
+
+.radar__legenda-vivo {
+  color: #059669;
+  margin-right: 4px;
 }
 
 .radar__centro-pino {
   display: block;
   width: 14px;
   height: 14px;
-  background: var(--tinta);
-  border: 3px solid #fff;
+  background: var(--tinta, #16181d);
+  border: 3px solid #ffffff;
   border-radius: 50%;
-  box-shadow: var(--sombra);
+  box-shadow: 0 2px 8px rgba(22, 24, 29, 0.35);
 }
 
 .radar__gps-pino {
@@ -47,13 +56,13 @@
   border-radius: 50%;
   background: #2563eb;
   border: 3px solid #ffffff;
-  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25);
 }
 
 .radar__categorias {
   position: absolute;
   left: 12px;
-  top: 48px;
+  top: 50px;
   z-index: 500;
   display: flex;
   flex-wrap: wrap;
@@ -66,21 +75,21 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--tinta);
-  border: 1px solid var(--linha);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--tinta, #16181d);
+  border: 1px solid var(--linha, #e2e5ec);
   border-radius: 999px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   font-size: 11px;
   font-weight: 600;
-  box-shadow: var(--sombra);
+  box-shadow: 0 2px 6px rgba(22, 24, 29, 0.08);
 }
 
 .radar__cat-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--vermelho);
+  background: var(--laranja-principal, #ea580c);
 }
 
 .radar__cat-dot.pino--cat-limpeza {
@@ -105,19 +114,26 @@
 }
 
 .pino {
-  display: inline-block;
-  border: 2px solid #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
   cursor: pointer;
-  background: var(--vermelho);
-  color: #fff;
-  font-weight: 700;
+  background: var(--tinta, #16181d);
+  color: #ffffff;
+  font-weight: 800;
   font-size: 12px;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  box-shadow: var(--sombra);
+  box-shadow: 0 4px 12px rgba(22, 24, 29, 0.24);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pino:hover {
+  transform: translateY(-1px) scale(1.04);
 }
 
 .pino--cat-limpeza {
@@ -137,15 +153,16 @@
 }
 
 .pino--grupo {
-  background: var(--tinta);
-  border-color: #fff;
+  background: var(--tinta, #16181d);
+  border-color: #ffffff;
   padding: 5px 11px;
 }
 
 .pino--ativo {
-  background: var(--tinta);
+  background: #059669;
   transform: scale(1.1);
-  box-shadow: 0 8px 22px rgba(22, 24, 29, 0.28);
+  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.34);
+  z-index: 600 !important;
 }
 
 .radar__buscar-area {
@@ -163,7 +180,9 @@
   right: 12px;
   bottom: 12px;
   z-index: 500;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--linha, #e2e5ec);
+  box-shadow: 0 4px 12px rgba(22, 24, 29, 0.14);
 }
 
 .radar__card {
@@ -171,28 +190,30 @@
   left: 12px;
   bottom: 12px;
   right: 150px;
-  max-width: 350px;
+  max-width: 360px;
   z-index: 500;
-  background: var(--branco);
-  border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: 0 10px 28px rgba(22, 24, 29, 0.22);
-  border: 1px solid var(--linha);
+  background: var(--branco, #ffffff);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 12px 30px rgba(22, 24, 29, 0.2);
+  border: 1px solid var(--linha, #e2e5ec);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .radar__card-topo {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
 }
 
 .radar__card-titulo {
   display: block;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--tinta, #16181d);
   line-height: 1.25;
 }
 
@@ -200,26 +221,29 @@
   display: inline-block;
   margin-top: 3px;
   font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--muted, #5c6370);
 }
 
 .radar__card-valor {
-  font-size: 0.95rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #059669;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .radar__card-acoes {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin-top: 4px;
 }
 
 /* ---------- mapas de detalhe e publicação ---------- */
 .mapa-servico {
   display: grid;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .mapa-servico__topo,
@@ -233,7 +257,9 @@
 
 .mapa-servico__titulo {
   display: block;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--tinta, #16181d);
 }
 
 .mapa-servico__controles,
@@ -247,9 +273,10 @@
 .mapa-servico__quadro,
 .mapa-publicar__quadro {
   width: 100%;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--linha);
+  border: 1px solid var(--linha, #e2e5ec);
+  background: #eaeef0;
 }
 
 .mapa-publicar__quadro {
@@ -261,9 +288,9 @@
   gap: 6px;
   margin-bottom: 10px;
   padding: 10px;
-  border-radius: 8px;
-  background: var(--fundo);
-  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--fundo, #f7f8fa);
+  border: 1px solid var(--linha, #e2e5ec);
 }
 
 .mapa-publicar__sugestao-btn {
@@ -272,11 +299,13 @@
 }
 
 .mapa-servico__rodape {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--fundo);
-  border: 1px solid var(--linha);
-  font-size: 0.9rem;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--fundo, #f7f8fa);
+  border: 1px solid var(--linha, #e2e5ec);
+  font-size: 0.88rem;
+  color: var(--tinta, #16181d);
+  font-variant-numeric: tabular-nums;
 }
 
 .mapa-servico__pino-destino {
@@ -284,9 +313,9 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--vermelho);
+  background: var(--laranja-principal, #ea580c);
   border: 3px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 2px 10px rgba(234, 88, 12, 0.38);
 }
 
 .mapa-servico__pino-destino--arrastavel {
@@ -310,28 +339,28 @@
 
 .camada-seletor {
   display: inline-flex;
-  background: var(--fundo);
+  background: var(--fundo, #f7f8fa);
   padding: 3px;
-  border-radius: 8px;
-  border: 1px solid var(--linha);
+  border-radius: 9px;
+  border: 1px solid var(--linha, #e2e5ec);
   gap: 2px;
 }
 
 .camada-seletor__btn {
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: var(--muted, #5c6370);
   font-size: 12px;
   font-weight: 700;
   padding: 5px 11px;
-  border-radius: 6px;
+  border-radius: 7px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .camada-seletor__btn.is-ativa {
-  background: var(--branco);
-  color: var(--tinta);
+  background: var(--branco, #ffffff);
+  color: var(--tinta, #16181d);
   box-shadow: 0 1px 3px rgba(22, 24, 29, 0.12);
 }
 
@@ -348,8 +377,8 @@
   position: relative;
   z-index: 400;
   margin-top: 4px;
-  background: var(--branco);
-  border: 1px solid var(--linha);
+  background: var(--branco, #ffffff);
+  border: 1px solid var(--linha, #e2e5ec);
   border-radius: 10px;
   box-shadow: 0 10px 26px rgba(22, 24, 29, 0.14);
   overflow: hidden;
@@ -358,14 +387,14 @@
 
 .autocomplete-item {
   border: 0;
-  border-bottom: 1px solid var(--linha);
-  background: var(--branco);
+  border-bottom: 1px solid var(--linha, #e2e5ec);
+  background: var(--branco, #ffffff);
   padding: 10px 12px;
   text-align: left;
   cursor: pointer;
   display: grid;
   gap: 2px;
-  transition: background 0.12s;
+  transition: background-color 0.12s ease;
 }
 
 .autocomplete-item:last-child {
@@ -373,15 +402,28 @@
 }
 
 .autocomplete-item:hover {
-  background: var(--fundo);
+  background: var(--fundo, #f7f8fa);
 }
 
 .autocomplete-item strong {
   font-size: 13.5px;
-  color: var(--tinta);
+  color: var(--tinta, #16181d);
 }
 
 .autocomplete-item span {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--muted, #5c6370);
+}
+
+@media (max-width: 640px) {
+  .radar {
+    aspect-ratio: 4 / 5;
+    max-height: 520px;
+  }
+
+  .radar__card {
+    right: 12px;
+    bottom: 52px;
+    max-width: none;
+  }
 }

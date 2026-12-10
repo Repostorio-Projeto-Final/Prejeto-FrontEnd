@@ -152,16 +152,19 @@ export default function EmpresaServicos() {
                   <StatusSelo status={s.status} />
                   <strong className="valor">{moeda(s.valor)}</strong>
                 </div>
-                <h3>{s.titulo}</h3>
-                <p className="muted">
-                  {s.categoria} · {s.bairro}
-                </p>
-                <p className="muted">{dataHora(s.inicioEm)}</p>
-                {nomeTrabalhador && (
-                  <p className="muted pequeno">
-                    Trabalhador: <strong>{nomeTrabalhador}</strong>
+
+                <div className="meu__corpo">
+                  <h3>{s.titulo}</h3>
+                  <p className="muted">
+                    {s.categoria} · {s.bairro}
                   </p>
-                )}
+                  <p className="muted pequeno">{dataHora(s.inicioEm)}</p>
+                  {nomeTrabalhador && (
+                    <p className="meu__local">
+                      Trabalhador: <strong>{nomeTrabalhador}</strong>
+                    </p>
+                  )}
+                </div>
 
                 <div className="meu__acoes">
                   <Link
@@ -206,7 +209,7 @@ export default function EmpresaServicos() {
 
                   {s.status === 'CONCLUIDO' &&
                     (jaAvaliou(usuario.usuarioId, s.id) ? (
-                      <span className="muted">Avaliado</span>
+                      <span className="meu__avaliado">Avaliado</span>
                     ) : (
                       <button
                         type="button"
@@ -241,7 +244,11 @@ export default function EmpresaServicos() {
             modal.servico.usuarioTrabalhadorId ??
             modal.servico.trabalhador?.usuarioId
           }
-          nomeAvaliado={modal.servico.trabalhadorNome ?? modal.servico.nomeTrabalhador ?? modal.servico.trabalhador?.nome}
+          nomeAvaliado={
+            modal.servico.trabalhadorNome ??
+            modal.servico.nomeTrabalhador ??
+            modal.servico.trabalhador?.nome
+          }
           tipoAvaliado="TRABALHADOR"
           onFechar={() => setModal(null)}
           onAvaliado={depoisDeAvaliar}

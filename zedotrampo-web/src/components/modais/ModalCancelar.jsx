@@ -27,9 +27,10 @@ export default function ModalCancelar({ servico, usuarioId, onFechar, onCancelad
 
   return (
     <Modal titulo="Cancelar serviço" onFechar={onFechar}>
-      <p className="muted">
-        {servico.titulo}, {dataHora(servico.inicioEm)}
-      </p>
+      <div className="modal__destaque">
+        <strong>{servico.titulo}</strong>
+        <span className="muted pequeno">Agendado para {dataHora(servico.inicioEm)}</span>
+      </div>
 
       {foraDoPrazo && (
         <p className="alerta alerta--aviso" role="alert">
@@ -44,6 +45,7 @@ export default function ModalCancelar({ servico, usuarioId, onFechar, onCancelad
         <textarea
           rows={3}
           maxLength={255}
+          placeholder="Informe brevemente o motivo..."
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
         />
@@ -60,7 +62,7 @@ export default function ModalCancelar({ servico, usuarioId, onFechar, onCancelad
         <button type="button" className="btn btn--secundario" onClick={onFechar} disabled={enviando}>
           Voltar
         </button>
-        <button type="button" className="btn btn--primario" onClick={confirmar} disabled={enviando}>
+        <button type="button" className="btn btn--perigo" onClick={confirmar} disabled={enviando}>
           {enviando ? 'Cancelando...' : 'Confirmar cancelamento'}
         </button>
       </div>

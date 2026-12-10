@@ -37,8 +37,8 @@ function criarIconePreco(servico, ativo) {
   return L.divIcon({
     className: 'pino-leaflet-wrapper',
     html: `<span class="${classes}">${moeda(servico.valor)}</span>`,
-    iconSize: [78, 28],
-    iconAnchor: [39, 28],
+    iconSize: [82, 28],
+    iconAnchor: [41, 28],
   });
 }
 
@@ -46,8 +46,8 @@ function criarIconeGrupo(quantidade, menorValor, ativo) {
   return L.divIcon({
     className: 'pino-leaflet-wrapper',
     html: `<span class="pino pino--grupo ${ativo ? 'pino--ativo' : ''}" title="${quantidade} serviços · a partir de ${moeda(menorValor)}">${quantidade} vagas · ${moeda(menorValor)}</span>`,
-    iconSize: [112, 30],
-    iconAnchor: [56, 30],
+    iconSize: [116, 30],
+    iconAnchor: [58, 30],
   });
 }
 
@@ -288,7 +288,7 @@ export default function RadarMapa({
       aria-label={`Mapa com ${servicosPlanos.length} serviços no raio de ${raioKm} km`}
     >
       <span className="radar__legenda">
-        {usandoGps ? '● Ao vivo · ' : ''}
+        {usandoGps && <span className="radar__legenda-vivo">● Ao vivo ·</span>}
         {centroSeguro.nome}, raio de {raioKm} km
       </span>
 

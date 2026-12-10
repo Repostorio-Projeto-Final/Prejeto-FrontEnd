@@ -1,10 +1,14 @@
-/* ---------- perfil e configurações do sistema ---------- */
+/* ---------- perfil, publicação e configurações do sistema (Figma + Laranja) ---------- */
 .perfil {
   display: grid;
-  gap: 16px;
-  max-width: 580px;
+  gap: 18px;
+  max-width: 640px;
   margin: 0 auto;
   width: 100%;
+}
+
+.perfil--publicar {
+  max-width: 780px;
 }
 
 .perfil__cabeca {
@@ -13,30 +17,100 @@
   gap: 16px;
 }
 
+.perfil__identidade {
+  display: grid;
+  gap: 4px;
+}
+
+.perfil__identidade h2 {
+  font-family: var(--fonte-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+.perfil__papel {
+  display: inline-block;
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: var(--raio-pill);
+  background: var(--laranja-suave);
+  color: var(--laranja-texto-suave);
+  border: 1px solid var(--laranja-borda);
+}
+
+.perfil__secao-cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .perfil h3 {
+  font-family: var(--fonte-display);
   font-size: 16px;
+  font-weight: 700;
+  color: var(--tinta);
 }
 
 .perfil .dados select,
 .perfil .dados input {
-  padding: 8px 10px;
-  border: 1px solid var(--linha);
-  border-radius: 8px;
+  padding: 8px 11px;
+  border: 1.5px solid var(--linha);
+  border-radius: 9px;
   background: var(--branco);
+  color: var(--tinta);
+  font-size: 14px;
   width: 100%;
-  max-width: 260px;
+  max-width: 280px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.perfil .dados select:focus,
+.perfil .dados input:focus {
+  border-color: var(--grafite);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.25);
+}
+
+.perfil__acoes-edicao {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .zona-lgpd {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   border-top: 1px solid var(--linha);
   padding-top: 16px;
+  margin-top: 4px;
 }
 
-.config-bloco {
+/* ---------- seções do formulário de publicação ---------- */
+.publicar__secao {
   display: grid;
   gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.publicar__secao:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---------- configurações do sistema ---------- */
+.config-bloco {
+  display: grid;
+  gap: 16px;
 }
 
 .config-bloco__cabeca {
@@ -47,13 +121,25 @@
   flex-wrap: wrap;
 }
 
+.config-bloco__cabeca h3 {
+  font-family: var(--fonte-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--tinta);
+}
+
 .config-badge {
-  background: var(--vermelho-claro);
-  color: var(--vermelho-escuro);
-  font-size: 11.5px;
+  background: var(--laranja-suave);
+  color: var(--laranja-texto-suave);
+  border: 1px solid var(--laranja-borda);
+  font-family: var(--fonte-display);
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--raio-pill);
 }
 
 .config-lista {
@@ -67,26 +153,90 @@
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--fundo);
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  background: var(--superficie-sutil);
   border: 1px solid var(--linha);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.config-item:hover {
+  border-color: var(--linha-forte);
+  background: var(--branco);
+}
+
+.config-item__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.config-item__texto strong {
+  font-size: 14.5px;
+  color: var(--tinta);
 }
 
 .config-item--toggle {
   cursor: pointer;
 }
 
+/* Switch acessível sobre checkbox nativo */
 .config-item--toggle input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--vermelho);
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--raio-pill);
+  background: var(--linha-forte);
+  border: 1px solid transparent;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.config-item--toggle input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--branco);
+  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.25);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.config-item--toggle input[type='checkbox']:checked {
+  background: var(--laranja-principal);
+  border-color: var(--laranja-principal);
+}
+
+.config-item--toggle input[type='checkbox']:checked::after {
+  transform: translateX(20px);
+  background: var(--branco);
+}
+
+.config-item--toggle input[type='checkbox']:focus-visible {
+  outline: 3px solid rgba(234, 88, 12, 0.35);
+  outline-offset: 2px;
 }
 
 .config-acoes {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 520px) {
+  .perfil__acoes-edicao {
+    justify-content: stretch;
+  }
+
+  .perfil__acoes-edicao .btn,
+  .config-acoes .btn {
+    flex: 1 1 auto;
+  }
 }

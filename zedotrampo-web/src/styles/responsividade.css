@@ -70,12 +70,12 @@
     padding: 9px 12px;
     border-radius: 9px;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
   .mobile-alternancia__btn.is-ativo {
-    background: var(--vermelho);
-    color: #ffffff;
+    background: var(--amarelo);
+    color: var(--texto-no-amarelo);
   }
 
   .busca-pagina--mobile-lista .busca__mapa {

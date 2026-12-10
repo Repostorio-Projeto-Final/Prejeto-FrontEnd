@@ -95,9 +95,12 @@ export default function Cadastro() {
   return (
     <AuthLayout>
       <form className="cartao cartao--form cartao--larga" onSubmit={aoEnviar}>
-        <h2>Criar conta</h2>
+        <div className="auth__cabeca">
+          <h2>Criar conta</h2>
+          <p className="auth__subtitulo">Escolha seu perfil para começar no Zé do Trampo</p>
+        </div>
 
-        <div className="abas" role="tablist">
+        <div className="abas" role="tablist" aria-label="Tipo de conta">
           <button
             type="button"
             role="tab"
@@ -129,35 +132,48 @@ export default function Cadastro() {
             <>
               <label className="campo">
                 Nome completo
-                <input {...campo('nome')} required />
+                <input placeholder="Ex.: Maria Silva" {...campo('nome')} required />
               </label>
               <label className="campo">
                 CPF (11 números)
-                <input {...campo('documento')} inputMode="numeric" maxLength={14} required />
+                <input
+                  placeholder="Somente números"
+                  {...campo('documento')}
+                  inputMode="numeric"
+                  maxLength={14}
+                  required
+                />
               </label>
             </>
           ) : (
             <>
               <label className="campo">
                 Razão social
-                <input {...campo('razaoSocial')} required />
+                <input placeholder="Ex.: Mercado Central Ltda" {...campo('razaoSocial')} required />
               </label>
               <label className="campo">
                 CNPJ (14 números)
-                <input {...campo('documento')} inputMode="numeric" maxLength={18} required />
+                <input
+                  placeholder="Somente números"
+                  {...campo('documento')}
+                  inputMode="numeric"
+                  maxLength={18}
+                  required
+                />
               </label>
             </>
           )}
           <label className="campo">
             E-mail
-            <input type="email" {...campo('email')} required />
+            <input type="email" placeholder="voce@exemplo.com" {...campo('email')} required />
           </label>
           <label className="campo">
             Telefone
-            <input type="tel" {...campo('telefone')} />
+            <input type="tel" placeholder="(21) 99999-9999" {...campo('telefone')} />
           </label>
           <CampoSenha
             label="Senha (mín. 6)"
+            placeholder="Mínimo 6 caracteres"
             {...campo('senha')}
             minLength={6}
             required
@@ -183,19 +199,22 @@ export default function Cadastro() {
         </div>
 
         {trabalhador && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={form.lgpd}
-              onChange={(e) => setForm({ ...form, lgpd: e.target.checked })}
-            />
-            Aceito o tratamento dos meus dados pessoais (LGPD)
-          </label>
+          <div className="auth__consentimento">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={form.lgpd}
+                onChange={(e) => setForm({ ...form, lgpd: e.target.checked })}
+              />
+              Aceito o tratamento dos meus dados pessoais (LGPD)
+            </label>
+          </div>
         )}
 
         <button className="btn btn--primario btn--cheio" disabled={enviando}>
           {enviando ? 'Criando conta...' : 'Criar conta'}
         </button>
+
         <p className="rodape-form">
           Já tem conta? <Link to="/login">Entrar</Link>
         </p>

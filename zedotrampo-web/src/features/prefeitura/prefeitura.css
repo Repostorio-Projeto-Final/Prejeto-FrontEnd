@@ -1,30 +1,53 @@
-/* ---------- painel da prefeitura e observatório territorial ---------- */
+/* ---------- painel da prefeitura e observatório territorial (Figma + Laranja) ---------- */
 .prefeitura {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 244px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
 
 .prefeitura__menu {
-  background: var(--tinta);
-  color: #fff;
-  border-radius: 14px;
+  background-color: var(--grafite);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  color: var(--branco);
+  border-radius: var(--raio-lg);
   padding: 20px 14px;
   display: grid;
   gap: 18px;
   position: sticky;
-  top: 80px;
+  top: 84px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--sombra-md);
 }
 
 .prefeitura__titulo-menu {
   padding: 0 10px;
   display: grid;
-  gap: 2px;
+  gap: 6px;
 }
 
-.prefeitura__titulo-menu .muted {
-  color: #a1a7b3;
+.prefeitura__badge {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--fonte-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--raio-pill);
+  background: rgba(255, 122, 26, 0.16);
+  color: var(--laranja-brilho);
+  border: 1px solid rgba(255, 122, 26, 0.38);
+}
+
+.prefeitura__titulo-menu strong {
+  font-family: var(--fonte-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--branco);
 }
 
 .prefeitura__nav {
@@ -35,37 +58,47 @@
 .prefeitura__item {
   border: 0;
   background: transparent;
-  color: #d0d4dc;
+  color: #cbd5e1;
   text-align: left;
   padding: 10px 12px;
-  border-radius: 8px;
-  font-weight: 500;
+  border-radius: 10px;
+  font-family: var(--fonte-display);
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .prefeitura__item:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  color: var(--branco);
 }
 
 .prefeitura__item--ativo {
-  background: var(--vermelho);
-  color: #fff;
-  font-weight: 600;
+  background: var(--laranja-principal);
+  color: var(--texto-no-laranja);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.34);
+}
+
+.prefeitura__item--ativo:hover {
+  background: var(--laranja-hover);
+  color: var(--texto-no-laranja);
 }
 
 .prefeitura__conteudo {
   display: grid;
   gap: 20px;
+  min-width: 0;
 }
 
 .prefeitura__mapa-wrap {
-  height: 360px;
+  height: 380px;
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--raio);
   overflow: hidden;
   border: 1px solid var(--linha);
-  box-shadow: inset 0 1px 2px rgba(22, 24, 29, 0.04);
+  box-shadow: var(--sombra-xs);
 }
 
 .prefeitura__destaque-bairro {
@@ -74,12 +107,21 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--fundo);
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  background: var(--superficie-sutil);
   border: 1px solid var(--linha);
+  border-left: 4px solid var(--laranja-principal);
 }
 
+.prefeitura__destaque-titulo {
+  font-family: var(--fonte-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--tinta);
+}
+
+/* ---------- cards de métricas (KPIs) ---------- */
 .grade-metricas {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -89,88 +131,149 @@
 .metrica {
   display: grid;
   gap: 8px;
+  align-content: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.metrica:hover {
+  border-color: var(--linha-forte);
+  box-shadow: var(--sombra-md);
+  transform: translateY(-1px);
+}
+
+.metrica--destaque {
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: var(--branco);
+}
+
+.metrica--destaque .muted {
+  color: #cbd5e1;
+}
+
+.metrica--destaque .metrica__valor {
+  color: var(--laranja-brilho);
+}
+
+.metrica__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metrica__pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--raio-pill);
+  font-family: var(--fonte-display);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--laranja-suave);
+  color: var(--laranja-texto-suave);
+  border: 1px solid var(--laranja-borda);
+  white-space: nowrap;
 }
 
 .metrica__valor {
-  font-size: 32px;
+  font-family: var(--fonte-display);
+  font-size: clamp(28px, 2.8vw, 34px);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   color: var(--tinta);
+  font-variant-numeric: tabular-nums;
 }
 
 .barra-progresso {
-  height: 10px;
+  height: 9px;
   background: var(--fundo);
-  border-radius: 999px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pill);
   overflow: hidden;
 }
 
 .barra-progresso__preenchimento {
   height: 100%;
-  background: var(--verde);
-  border-radius: 999px;
-  transition: width 0.3s ease;
+  background: linear-gradient(90deg, var(--verde) 0%, #16a34a 100%);
+  border-radius: var(--raio-pill);
+  transition: width 0.35s ease;
 }
 
+/* ---------- blocos de gráficos ---------- */
 .painel-bloco {
   display: grid;
   gap: 18px;
 }
 
 .painel-bloco h3 {
+  font-family: var(--fonte-display);
   font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
 }
 
 .grafico-barras {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .barra-linha {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 44px;
+  grid-template-columns: 156px minmax(0, 1fr) 48px;
   gap: 12px;
   align-items: center;
 }
 
 .barra-linha--clicavel {
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 8px;
-  transition: background 0.14s;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .barra-linha--clicavel:hover {
-  background: var(--fundo);
+  background: var(--superficie-sutil);
+  border-color: var(--linha);
 }
 
 .barra-linha--ativa {
-  background: var(--vermelho-claro);
+  background: var(--laranja-suave);
+  border-color: var(--laranja-borda);
 }
 
 .barra-linha__rotulo {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
+  color: var(--tinta);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .barra-linha__trilho {
-  height: 12px;
-  background: var(--fundo);
-  border-radius: 999px;
+  height: 11px;
+  background: var(--superficie-sutil);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pill);
   overflow: hidden;
 }
 
 .barra-linha__valor {
   height: 100%;
-  background: var(--vermelho);
-  border-radius: 999px;
+  background: var(--grafite);
+  border-radius: var(--raio-pill);
+  transition: width 0.3s ease;
+}
+
+.barra-linha--ativa .barra-linha__valor {
+  background: var(--laranja-principal);
 }
 
 .barra-linha__valor--oferta {
-  background: var(--tinta);
+  background: var(--grafite);
 }
 
 .barra-linha__valor--demanda {
@@ -179,34 +282,46 @@
 
 .barra-linha__numero {
   text-align: right;
+  font-family: var(--fonte-display);
   font-size: 14px;
+  font-weight: 700;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
 }
 
 .barra-dupla {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-columns: 156px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--fundo);
+}
+
+.barra-dupla:last-child {
+  border-bottom: 0;
 }
 
 .barra-dupla__grupo {
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .barra-dupla__item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px;
+  grid-template-columns: minmax(0, 1fr) 40px;
   gap: 8px;
   align-items: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .legenda-grafico {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -221,10 +336,11 @@
   width: 10px;
   height: 10px;
   border-radius: 3px;
+  flex-shrink: 0;
 }
 
 .legenda-cor--oferta {
-  background: var(--tinta);
+  background: var(--grafite);
 }
 
 .legenda-cor--demanda {

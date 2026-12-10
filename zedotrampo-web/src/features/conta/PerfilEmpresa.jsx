@@ -39,7 +39,8 @@ export default function PerfilEmpresa() {
           nome: dados.razaoSocial ?? dados.nome ?? usuario.nome,
           email: dados.email ?? usuario.email,
           telefone: dados.telefone ?? usuario.telefone,
-          cnpjFormatado: formatarCnpj(dados.cnpj) !== '—' ? formatarCnpj(dados.cnpj) : usuario.cnpjFormatado,
+          cnpjFormatado:
+            formatarCnpj(dados.cnpj) !== '—' ? formatarCnpj(dados.cnpj) : usuario.cnpjFormatado,
           bairroId: dados.bairroId ?? usuario.bairroId,
           reputacao: dados.reputacao ?? usuario.reputacao,
         });
@@ -55,6 +56,14 @@ export default function PerfilEmpresa() {
   }, [usuario?.empresaId]);
 
   const nomeBairro = bairros.find((b) => b.id === Number(bairroId))?.nome ?? usuario?.bairro ?? '—';
+
+  function cancelarEdicao() {
+    setRazaoSocial(usuario?.nome || '');
+    setTelefone(usuario?.telefone || '');
+    setBairroId(usuario?.bairroId || bairroId);
+    setErro('');
+    setEditando(false);
+  }
 
   async function salvar() {
     if (!razaoSocial.trim()) return setErro('Informe a razão social.');
@@ -100,7 +109,7 @@ export default function PerfilEmpresa() {
       setErroExcluir(
         e.status === 404 || e.status === 405
           ? 'O endpoint de exclusão de conta (DELETE /usuarios/{id}) ainda não foi publicado no back-end.'
-          : e.message,
+          : e.message
       );
       setExcluindo(false);
     }
@@ -116,9 +125,9 @@ export default function PerfilEmpresa() {
       <section className="cartao perfil">
         <div className="perfil__cabeca">
           <span className="avatar avatar--grande">{usuario?.nome?.charAt(0)}</span>
-          <div>
+          <div className="perfil__identidade">
             <h2>{usuario?.nome}</h2>
-            <p className="muted">Empresa</p>
+            <span className="perfil__papel">Empresa</span>
           </div>
         </div>
 
@@ -130,7 +139,11 @@ export default function PerfilEmpresa() {
           </p>
         )}
 
-        <h3>Dados da empresa</h3>
+        <div className="perfil__secao-cabeca">
+          <h3>Dados da empresa</h3>
+          {!editando && <span className="muted pequeno">Cadastro e região principal</span>}
+        </div>
+
         <dl className="dados">
           <dt>Razão social</dt>
           <dd>
@@ -156,6 +169,7 @@ export default function PerfilEmpresa() {
                 type="tel"
                 value={telefone}
                 onChange={(e) => setTelefone(e.target.value)}
+                placeholder="(21) 99999-9999"
                 aria-label="Telefone"
               />
             ) : (
@@ -180,11 +194,11 @@ export default function PerfilEmpresa() {
         </dl>
 
         {editando ? (
-          <div className="modal__acoes">
+          <div className="perfil__acoes-edicao">
             <button
               type="button"
               className="btn btn--secundario"
-              onClick={() => setEditando(false)}
+              onClick={cancelarEdicao}
               disabled={salvando}
             >
               Cancelar
@@ -196,7 +210,7 @@ export default function PerfilEmpresa() {
         ) : (
           <button
             type="button"
-            className="btn btn--secundario btn--cheio"
+            className="btn btn--primario btn--cheio"
             onClick={() => {
               setErro('');
               setEditando(true);
@@ -206,8 +220,8 @@ export default function PerfilEmpresa() {
           </button>
         )}
 
-        <button type="button" className="btn btn--texto" onClick={aoSair}>
-          Sair
+        <button type="button" className="btn btn--secundario btn--cheio" onClick={aoSair}>
+          Sair da conta
         </button>
 
         <div className="zona-lgpd">
@@ -230,7 +244,7 @@ export default function PerfilEmpresa() {
       {modalExcluir && (
         <ModalConfirmacao
           titulo="Excluir conta da empresa (LGPD)"
-          mensagem="Tem a certeza de que pretende excluir permanentemente a conta da empresa e seus dados? Esta ação não pode ser desfeita."
+          mensagem="Tem certeza de que pretende excluir permanentemente a conta da empresa e seus dados? Esta ação não pode ser desfeita."
           rotuloConfirmar="Sim, excluir conta"
           perigo
           carregando={excluindo}

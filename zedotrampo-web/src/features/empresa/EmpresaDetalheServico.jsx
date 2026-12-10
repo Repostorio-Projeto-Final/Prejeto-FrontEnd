@@ -83,10 +83,13 @@ export default function EmpresaDetalheServico() {
     );
   }
 
-  const nomeTrabalhador = servico.trabalhadorNome ?? servico.nomeTrabalhador ?? servico.trabalhador?.nome;
-  const bairroTrabalhador = servico.trabalhadorBairro ?? servico.bairroTrabalhador ?? servico.trabalhador?.bairro;
+  const nomeTrabalhador =
+    servico.trabalhadorNome ?? servico.nomeTrabalhador ?? servico.trabalhador?.nome;
+  const bairroTrabalhador =
+    servico.trabalhadorBairro ?? servico.bairroTrabalhador ?? servico.trabalhador?.bairro;
   const distanciaTrabalhador = servico.distanciaKm ?? servico.trabalhadorDistanciaKm;
-  const temTrabalhador = ['ACEITO', 'EM_ANDAMENTO', 'CONCLUIDO'].includes(servico.status) || Boolean(nomeTrabalhador);
+  const temTrabalhador =
+    ['ACEITO', 'EM_ANDAMENTO', 'CONCLUIDO'].includes(servico.status) || Boolean(nomeTrabalhador);
 
   const podeFalarWhatsApp = servico.status === 'ACEITO' || servico.status === 'EM_ANDAMENTO';
   const urlWhatsApp = podeFalarWhatsApp
@@ -104,7 +107,7 @@ export default function EmpresaDetalheServico() {
 
       <div className="detalhe">
         <section className="cartao detalhe__principal">
-          <div>
+          <div className="detalhe__selos">
             <StatusSelo status={servico.status} />
             <span className="selo selo--cinza">{servico.categoria}</span>
           </div>
@@ -127,10 +130,10 @@ export default function EmpresaDetalheServico() {
           </dl>
 
           {servico.descricao && (
-            <>
+            <div className="detalhe__descricao">
               <h4>Descrição</h4>
               <p>{servico.descricao}</p>
-            </>
+            </div>
           )}
 
           <MapaServico
@@ -182,92 +185,98 @@ export default function EmpresaDetalheServico() {
         </section>
 
         <aside className="cartao detalhe__lateral">
-          <span className="muted">Valor do serviço</span>
-          <strong className="valor valor--grande">{moeda(servico.valor, 2)}</strong>
+          <div className="detalhe__lateral-topo">
+            <span className="muted">Valor do serviço</span>
+            <strong className="valor valor--grande">{moeda(servico.valor, 2)}</strong>
+          </div>
 
-          {servico.status === 'ABERTO' && (
-            <>
-              <p className="muted pequeno">Aguardando um trabalhador próximo aceitar este serviço.</p>
-              <button
-                type="button"
-                className="btn btn--perigo btn--cheio"
-                onClick={() => setModal('cancelar')}
-              >
-                Cancelar serviço
-              </button>
-            </>
-          )}
-
-          {servico.status === 'ACEITO' && (
-            <>
-              {urlWhatsApp && (
-                <a
-                  href={urlWhatsApp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--whatsapp btn--cheio"
+          <div className="detalhe__lateral-acoes">
+            {servico.status === 'ABERTO' && (
+              <>
+                <p className="muted pequeno">
+                  Aguardando um trabalhador próximo aceitar este serviço.
+                </p>
+                <button
+                  type="button"
+                  className="btn btn--perigo btn--cheio"
+                  onClick={() => setModal('cancelar')}
                 >
-                  Falar no WhatsApp
-                </a>
-              )}
-              <button
-                type="button"
-                className="btn btn--primario btn--cheio"
-                disabled={processando}
-                onClick={() => executarAcao('iniciar')}
-              >
-                {processando ? 'Iniciando...' : 'Iniciar serviço'}
-              </button>
-              <button
-                type="button"
-                className="btn btn--perigo btn--cheio"
-                disabled={processando}
-                onClick={() => setModal('cancelar')}
-              >
-                Cancelar serviço
-              </button>
-            </>
-          )}
+                  Cancelar serviço
+                </button>
+              </>
+            )}
 
-          {servico.status === 'EM_ANDAMENTO' && (
-            <>
-              {urlWhatsApp && (
-                <a
-                  href={urlWhatsApp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--whatsapp btn--cheio"
+            {servico.status === 'ACEITO' && (
+              <>
+                {urlWhatsApp && (
+                  <a
+                    href={urlWhatsApp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn--whatsapp btn--cheio"
+                  >
+                    Falar no WhatsApp
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="btn btn--primario btn--cheio"
+                  disabled={processando}
+                  onClick={() => executarAcao('iniciar')}
                 >
-                  Falar no WhatsApp
-                </a>
-              )}
-              <button
-                type="button"
-                className="btn btn--primario btn--cheio"
-                disabled={processando}
-                onClick={() => executarAcao('concluir')}
-              >
-                {processando ? 'Concluindo...' : 'Concluir serviço'}
-              </button>
-            </>
-          )}
+                  {processando ? 'Iniciando...' : 'Iniciar serviço'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--perigo btn--cheio"
+                  disabled={processando}
+                  onClick={() => setModal('cancelar')}
+                >
+                  Cancelar serviço
+                </button>
+              </>
+            )}
 
-          {servico.status === 'CONCLUIDO' &&
-            (jaAvaliou(usuario.usuarioId, servico.id) ? (
-              <div className="alerta alerta--ok">Trabalhador já avaliado.</div>
-            ) : (
-              <button
-                type="button"
-                className="btn btn--primario btn--cheio"
-                onClick={() => setModal('avaliar')}
-              >
-                Avaliar trabalhador
-              </button>
-            ))}
+            {servico.status === 'EM_ANDAMENTO' && (
+              <>
+                {urlWhatsApp && (
+                  <a
+                    href={urlWhatsApp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn--whatsapp btn--cheio"
+                  >
+                    Falar no WhatsApp
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="btn btn--primario btn--cheio"
+                  disabled={processando}
+                  onClick={() => executarAcao('concluir')}
+                >
+                  {processando ? 'Concluindo...' : 'Concluir serviço'}
+                </button>
+              </>
+            )}
 
-          {servico.status === 'CANCELADO' && (
-            <div className="alerta alerta--erro">Este serviço foi cancelado.</div>
-          )}
+            {servico.status === 'CONCLUIDO' &&
+              (jaAvaliou(usuario.usuarioId, servico.id) ? (
+                <div className="alerta alerta--ok">Trabalhador já avaliado.</div>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn--primario btn--cheio"
+                  onClick={() => setModal('avaliar')}
+                >
+                  Avaliar trabalhador
+                </button>
+              ))}
+
+            {servico.status === 'CANCELADO' && (
+              <div className="alerta alerta--erro">Este serviço foi cancelado.</div>
+            )}
+          </div>
         </aside>
       </div>
 

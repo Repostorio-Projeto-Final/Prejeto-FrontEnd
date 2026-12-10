@@ -101,12 +101,14 @@ export default function Layout() {
           </nav>
 
           <div className="topo__usuario" ref={menuContainerRef}>
-            <span className="avatar" aria-hidden="true">
-              {inicial}
-            </span>
-            <div className="topo__identidade">
-              <span className="topo__nome">{usuario?.nome}</span>
-              <span className="topo__papel">{rotuloPerfil(usuario?.perfil)}</span>
+            <div className="topo__perfil-resumo">
+              <span className="avatar" aria-hidden="true">
+                {inicial}
+              </span>
+              <div className="topo__identidade">
+                <span className="topo__nome">{usuario?.nome}</span>
+                <span className="topo__papel">{rotuloPerfil(usuario?.perfil)}</span>
+              </div>
             </div>
 
             <button
@@ -132,8 +134,13 @@ export default function Layout() {
             {menuAberto && (
               <div className="menu-gaveta" role="menu" aria-label="Menu do sistema">
                 <div className="menu-gaveta__cabeca">
-                  <strong>{usuario?.nome || 'Conta'}</strong>
-                  <span className="muted pequeno">{rotuloPerfil(usuario?.perfil)}</span>
+                  <span className="avatar avatar--pequeno" aria-hidden="true">
+                    {inicial}
+                  </span>
+                  <div className="menu-gaveta__usuario-info">
+                    <strong>{usuario?.nome || 'Conta'}</strong>
+                    <span className="menu-gaveta__papel">{rotuloPerfil(usuario?.perfil)}</span>
+                  </div>
                 </div>
 
                 <div className="menu-gaveta__secao">
@@ -148,7 +155,8 @@ export default function Layout() {
                       }
                       onClick={() => setMenuAberto(false)}
                     >
-                      {l.texto}
+                      <span>{l.texto}</span>
+                      <span className="menu-gaveta__indicador" aria-hidden="true" />
                     </NavLink>
                   ))}
                 </div>

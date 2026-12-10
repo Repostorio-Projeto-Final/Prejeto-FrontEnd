@@ -8,5 +8,9 @@ const STATUS = {
 
 export default function StatusSelo({ status }) {
   const [rotulo, classe] = STATUS[status] ?? [status, 'selo--cinza'];
-  return <span className={`selo ${classe}`}>{rotulo}</span>;
+  return (
+    <span className={`selo ${classe}`} data-status={status}>
+      {rotulo}
+    </span>
+  );
 }

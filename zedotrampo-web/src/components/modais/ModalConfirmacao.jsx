@@ -12,7 +12,7 @@ export default function ModalConfirmacao({
 }) {
   return (
     <Modal titulo={titulo} onFechar={onFechar}>
-      <p className="muted">{mensagem}</p>
+      <p className="modal__subtitulo">{mensagem}</p>
       {erro && (
         <p className="alerta alerta--erro" role="alert">
           {erro}

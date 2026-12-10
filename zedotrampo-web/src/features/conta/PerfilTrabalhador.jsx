@@ -31,7 +31,9 @@ export default function PerfilTrabalhador() {
       .bairros()
       .then((lista) => {
         setBairros(lista);
-        setBairroId((atual) => atual || lista.find((b) => b.nome === 'Santa Cruz')?.id || lista[0]?.id || '');
+        setBairroId(
+          (atual) => atual || lista.find((b) => b.nome === 'Santa Cruz')?.id || lista[0]?.id || ''
+        );
       })
       .catch((e) => setErro(e.message));
   }, []);
@@ -71,6 +73,14 @@ export default function PerfilTrabalhador() {
   }, [usuario?.trabalhadorId]);
 
   const nomeBairro = bairros.find((b) => b.id === Number(bairroId))?.nome ?? usuario?.bairro ?? '—';
+
+  function cancelarEdicao() {
+    setTelefone(usuario?.telefone || '');
+    setBairroId(busca.bairroId || usuario?.bairroId || bairroId);
+    setRaio(busca.raio || usuario?.raioMaxKm || 10);
+    setErro('');
+    setEditando(false);
+  }
 
   async function salvar() {
     if (!bairroId) return setErro('Escolha um bairro.');
@@ -118,7 +128,7 @@ export default function PerfilTrabalhador() {
       setErroExcluir(
         e.status === 404 || e.status === 405
           ? 'O endpoint de exclusão de conta (DELETE /usuarios/{id}) ainda não foi publicado no back-end.'
-          : e.message,
+          : e.message
       );
       setExcluindo(false);
     }
@@ -134,9 +144,9 @@ export default function PerfilTrabalhador() {
       <section className="cartao perfil">
         <div className="perfil__cabeca">
           <span className="avatar avatar--grande">{usuario?.nome?.charAt(0)}</span>
-          <div>
+          <div className="perfil__identidade">
             <h2>{usuario?.nome}</h2>
-            <p className="muted">Trabalhador</p>
+            <span className="perfil__papel">Trabalhador</span>
           </div>
         </div>
 
@@ -148,7 +158,13 @@ export default function PerfilTrabalhador() {
           </p>
         )}
 
-        <h3>Dados da conta</h3>
+        <div className="perfil__secao-cabeca">
+          <h3>Dados da conta</h3>
+          {!editando && (
+            <span className="muted pequeno">Bairro base e raio sincronizados com a busca</span>
+          )}
+        </div>
+
         <dl className="dados">
           <dt>E-mail</dt>
           <dd>{usuario?.email ?? '—'}</dd>
@@ -159,6 +175,7 @@ export default function PerfilTrabalhador() {
                 type="tel"
                 value={telefone}
                 onChange={(e) => setTelefone(e.target.value)}
+                placeholder="(21) 99999-9999"
                 aria-label="Telefone"
               />
             ) : (
@@ -167,7 +184,7 @@ export default function PerfilTrabalhador() {
           </dd>
           <dt>CPF</dt>
           <dd>{usuario?.cpfMascarado ?? '—'}</dd>
-          <dt>Bairro</dt>
+          <dt>Bairro base</dt>
           <dd>
             {editando ? (
               <select value={bairroId} onChange={(e) => setBairroId(e.target.value)} aria-label="Bairro">
@@ -188,6 +205,7 @@ export default function PerfilTrabalhador() {
               <input
                 type="number"
                 min="1"
+                max="100"
                 step="1"
                 value={raio}
                 onChange={(e) => setRaio(e.target.value)}
@@ -200,11 +218,11 @@ export default function PerfilTrabalhador() {
         </dl>
 
         {editando ? (
-          <div className="modal__acoes">
+          <div className="perfil__acoes-edicao">
             <button
               type="button"
               className="btn btn--secundario"
-              onClick={() => setEditando(false)}
+              onClick={cancelarEdicao}
               disabled={salvando}
             >
               Cancelar
@@ -216,7 +234,7 @@ export default function PerfilTrabalhador() {
         ) : (
           <button
             type="button"
-            className="btn btn--secundario btn--cheio"
+            className="btn btn--primario btn--cheio"
             onClick={() => {
               setErro('');
               setEditando(true);
@@ -226,8 +244,8 @@ export default function PerfilTrabalhador() {
           </button>
         )}
 
-        <button type="button" className="btn btn--texto" onClick={aoSair}>
-          Sair
+        <button type="button" className="btn btn--secundario btn--cheio" onClick={aoSair}>
+          Sair da conta
         </button>
 
         <div className="zona-lgpd">
@@ -250,7 +268,7 @@ export default function PerfilTrabalhador() {
       {modalExcluir && (
         <ModalConfirmacao
           titulo="Excluir conta e dados (LGPD)"
-          mensagem="Tem a certeza de que pretende excluir permanentemente a sua conta e os seus dados pessoais? Esta ação não pode ser desfeita."
+          mensagem="Tem certeza de que pretende excluir permanentemente a sua conta e os seus dados pessoais? Esta ação não pode ser desfeita."
           rotuloConfirmar="Sim, excluir minha conta"
           perigo
           carregando={excluindo}

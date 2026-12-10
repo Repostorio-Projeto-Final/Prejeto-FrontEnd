@@ -23,9 +23,15 @@ export default function ResumoReputacao({ reputacao, titulo = 'Reputação', com
               <span className="reputacao__estrela" aria-hidden="true">★</span>
               {notaMedia != null && totalAvaliacoes > 0 ? (
                 <>
-                  <strong>{notaMedia.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+                  <strong>
+                    {notaMedia.toLocaleString('pt-BR', {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}
+                  </strong>
                   <span className="muted">
-                    {' '}({totalAvaliacoes} {totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'})
+                    {' '}
+                    ({totalAvaliacoes} {totalAvaliacoes === 1 ? 'avaliação' : 'avaliações'})
                   </span>
                 </>
               ) : (

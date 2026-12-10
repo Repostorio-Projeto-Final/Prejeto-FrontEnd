@@ -1,53 +1,85 @@
-/* ---------- botões ---------- */
+/* ---------- botões (estilo Figma + 99) ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   padding: 11px 18px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  font-weight: 600;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  font-family: var(--fonte-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   cursor: pointer;
   background: var(--branco);
-  transition: background 0.15s, border-color 0.15s;
+  color: var(--tinta);
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   text-decoration: none;
 }
 
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .btn--primario {
-  background: var(--vermelho);
-  color: #fff;
+  background: var(--amarelo);
+  border-color: var(--amarelo);
+  color: var(--texto-no-amarelo);
+  box-shadow: var(--sombra-xs);
 }
 
 .btn--primario:hover:not(:disabled) {
-  background: var(--vermelho-escuro);
+  background: var(--amarelo-escuro);
+  border-color: var(--amarelo-escuro);
+  box-shadow: var(--sombra-amarela);
+}
+
+.btn--escuro {
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: var(--branco);
+}
+
+.btn--escuro:hover:not(:disabled) {
+  background: var(--grafite-hover);
+  border-color: var(--grafite-hover);
 }
 
 .btn--secundario {
   background: var(--branco);
   border-color: var(--linha);
   color: var(--tinta);
+  box-shadow: var(--sombra-xs);
 }
 
 .btn--secundario:hover:not(:disabled) {
-  background: var(--fundo);
+  background: var(--superficie-sutil);
+  border-color: var(--linha-forte);
 }
 
 .btn--perigo {
   background: var(--branco);
-  border-color: var(--vermelho);
-  color: var(--vermelho);
+  border-color: #fecaca;
+  color: var(--erro);
 }
 
 .btn--perigo:hover:not(:disabled) {
-  background: var(--vermelho-claro);
+  background: var(--erro-claro);
+  border-color: #fca5a5;
 }
 
 .btn--cheio {
@@ -55,51 +87,77 @@
 }
 
 .btn--pequeno {
-  padding: 7px 14px;
+  padding: 7px 13px;
   font-size: 13px;
+  border-radius: 8px;
+}
+
+.btn--grande {
+  padding: 13px 22px;
+  font-size: 15px;
+  border-radius: 12px;
 }
 
 .btn--texto {
-  background: none;
-  color: var(--vermelho);
-  padding: 6px 8px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--tinta);
+  padding: 7px 10px;
+  border-radius: 8px;
 }
 
-.btn--texto:hover {
-  background: var(--vermelho-claro);
+.btn--texto:hover:not(:disabled) {
+  background: var(--amarelo-suave);
 }
 
-/* ---------- formulários ---------- */
+/* ---------- formulários (inputs estilo Figma) ---------- */
 .campo {
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--tinta-secundaria);
 }
 
 .campo input,
 .campo select,
 .campo textarea {
-  padding: 11px 12px;
-  border: 1px solid var(--linha);
-  border-radius: 8px;
+  padding: 10px 13px;
+  border: 1.5px solid var(--linha);
+  border-radius: 10px;
   background: var(--branco);
-  font-size: 15px;
+  font-size: 14.5px;
+  font-weight: 400;
   color: var(--tinta);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: var(--muted-claro);
+}
+
+.campo input:hover:not(:disabled),
+.campo select:hover:not(:disabled),
+.campo textarea:hover:not(:disabled) {
+  border-color: var(--linha-forte);
 }
 
 .campo textarea {
   resize: vertical;
+  min-height: 88px;
 }
 
 .campo input:focus,
 .campo select:focus,
 .campo textarea:focus {
-  border-color: var(--vermelho);
+  border-color: var(--grafite);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.16);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.28);
 }
 
 .campo--inline {
@@ -109,7 +167,8 @@
 }
 
 .campo--inline select {
-  padding: 8px 10px;
+  padding: 8px 11px;
+  border-radius: 9px;
 }
 
 .check {
@@ -117,12 +176,15 @@
   gap: 10px;
   align-items: center;
   font-size: 14px;
+  color: var(--tinta-secundaria);
+  cursor: pointer;
 }
 
 .check input {
   width: 18px;
   height: 18px;
-  accent-color: var(--vermelho);
+  accent-color: var(--grafite);
+  cursor: pointer;
 }
 
 .grade-form {
@@ -141,23 +203,29 @@
   align-self: flex-end;
   font-size: 12px;
   color: var(--muted);
-  font-weight: 400;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- alertas ---------- */
 .alerta {
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  line-height: 1.4;
 }
 
 .alerta--erro {
-  background: var(--vermelho-claro);
-  color: var(--vermelho-escuro);
+  background: var(--erro-claro);
+  border-color: #fecaca;
+  color: var(--erro-escuro);
 }
 
 .alerta--aviso {
   background: var(--ambar-claro);
+  border-color: #fde68a;
   color: var(--ambar-texto);
   margin-top: 8px;
 }
@@ -165,22 +233,29 @@
 .alerta--ok,
 .alerta--sucesso {
   background: var(--verde-claro);
-  color: var(--verde);
+  border-color: #bbf7d0;
+  color: var(--verde-escuro);
   font-weight: 600;
 }
 
-/* ---------- cartões, chips e estados ---------- */
+.alerta--info {
+  background: var(--azul-claro);
+  border-color: #bfdbfe;
+  color: var(--azul-escuro);
+}
+
+/* ---------- cartões, chips, selos de status e estados ---------- */
 .cartao {
   background: var(--branco);
-  border-radius: 14px;
+  border-radius: var(--raio-lg);
   box-shadow: var(--sombra);
   padding: 24px;
-  border: 1px solid rgba(22, 24, 29, 0.06);
+  border: 1px solid var(--linha);
 }
 
 .cartao--form {
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
   display: grid;
   gap: 16px;
 }
@@ -201,19 +276,99 @@
 }
 
 .chip {
-  border: 1px solid var(--linha);
+  border: 1.5px solid var(--linha);
   background: var(--branco);
-  border-radius: 999px;
+  color: var(--tinta-secundaria);
+  border-radius: var(--raio-pill);
   padding: 6px 14px;
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--linha-forte);
+  background: var(--superficie-sutil);
+  color: var(--tinta);
 }
 
 .chip--ativo {
-  background: var(--vermelho);
-  border-color: var(--vermelho);
-  color: #fff;
+  background: var(--amarelo);
+  border-color: var(--amarelo);
+  color: var(--texto-no-amarelo);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.30);
+}
+
+.chip--ativo:hover {
+  background: var(--amarelo-escuro);
+  border-color: var(--amarelo-escuro);
+}
+
+/* Selos de status (StatusSelo.jsx) */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--raio-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  margin-right: 6px;
+}
+
+.selo::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.selo--aberto {
+  background: var(--amarelo-suave);
+  border-color: var(--amarelo-borda);
+  color: var(--laranja-texto-suave);
+}
+
+.selo--aceito {
+  background: var(--azul-claro);
+  border-color: #bfdbfe;
+  color: var(--azul-escuro);
+}
+
+.selo--andamento {
+  background: #ffedd5;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+.selo--concluido {
+  background: var(--verde-claro);
+  border-color: #bbf7d0;
+  color: var(--verde-escuro);
+}
+
+.selo--cancelado {
+  background: var(--erro-claro);
+  border-color: #fecaca;
+  color: var(--erro-escuro);
+}
+
+.selo--cinza {
+  background: var(--superficie-sutil);
+  border-color: var(--linha);
+  color: var(--muted);
 }
 
 .estado {
@@ -222,11 +377,15 @@
   display: grid;
   gap: 10px;
   justify-items: center;
-  padding: 28px 20px;
+  padding: 32px 24px;
+  background: var(--superficie-sutil);
+  border: 1.5px dashed var(--linha-forte);
+  border-radius: var(--raio-lg);
 }
 
 .estado h3 {
   color: var(--tinta);
+  font-size: 17px;
 }
 
 .grade-cartoes {
@@ -235,7 +394,35 @@
   gap: 16px;
 }
 
-/* ---------- toasts ---------- */
+/* ---------- seletor de estrelas (Estrelas.jsx) ---------- */
+.estrelas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.estrela {
+  border: 0;
+  background: none;
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--linha-forte);
+  padding: 2px;
+  border-radius: 6px;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.estrela:hover {
+  transform: scale(1.1);
+}
+
+.estrela--on,
+.estrela:hover {
+  color: var(--estrela);
+}
+
+/* ---------- toasts (notificações flutuantes estilo 99) ---------- */
 .toasts {
   position: fixed;
   right: 20px;
@@ -243,7 +430,7 @@
   z-index: 2000;
   display: grid;
   gap: 10px;
-  max-width: min(380px, calc(100vw - 40px));
+  max-width: min(390px, calc(100vw - 40px));
 }
 
 .toast {
@@ -251,27 +438,30 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(22, 24, 29, 0.18);
-  font-size: 14px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  box-shadow: var(--sombra-lg);
+  font-size: 13.5px;
   font-weight: 600;
+  border: 1px solid transparent;
 }
 
 .toast--ok {
-  background: var(--tinta);
-  color: #fff;
+  background: var(--grafite);
+  color: var(--branco);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--amarelo);
 }
 
 .toast--erro {
-  background: var(--vermelho);
-  color: #fff;
+  background: var(--erro);
+  color: var(--branco);
 }
 
 .toast--aviso {
-  background: var(--ambar-claro);
-  color: var(--ambar-texto);
-  border: 1px solid #f0d78c;
+  background: var(--amarelo-suave);
+  color: var(--laranja-texto-suave);
+  border-color: var(--amarelo-borda);
 }
 
 .toast__fechar {
@@ -280,20 +470,27 @@
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.8;
+  opacity: 0.75;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: opacity 0.15s ease;
 }
 
-/* ---------- esqueletos de carregamento ---------- */
+.toast__fechar:hover {
+  opacity: 1;
+}
+
+/* ---------- esqueletos de carregamento (Esqueleto.jsx) ---------- */
 .esqueleto-coluna {
   display: grid;
   gap: 10px;
 }
 
 .esqueleto {
-  background: linear-gradient(90deg, #eceef2 25%, #f6f7f9 50%, #eceef2 75%);
+  background: linear-gradient(90deg, #e8ebf0 25%, #f5f6f9 50%, #e8ebf0 75%);
   background-size: 200% 100%;
   animation: pulso 1.4s ease-in-out infinite;
-  border-radius: 6px;
+  border-radius: var(--raio-xs);
 }
 
 .esqueleto--quadrado {
@@ -318,7 +515,7 @@
 }
 
 .esqueleto--botao {
-  height: 32px;
+  height: 34px;
   width: 96px;
   border-radius: 8px;
 }
@@ -337,24 +534,25 @@
   }
 }
 
-
-/* ---------- botão WhatsApp (T01) ---------- */
+/* ---------- botão WhatsApp ---------- */
 .btn--whatsapp {
   background: var(--verde);
-  color: #fff;
+  border-color: var(--verde);
+  color: var(--branco);
 }
 
 .btn--whatsapp:hover:not(:disabled) {
-  background: #166534;
+  background: var(--verde-escuro);
+  border-color: var(--verde-escuro);
 }
 
-/* ---------- resumo de reputação e tags (T02) ---------- */
+/* ---------- resumo de reputação e tags ---------- */
 .reputacao {
   display: grid;
   gap: 8px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--fundo);
+  padding: 13px 15px;
+  border-radius: var(--raio);
+  background: var(--superficie-sutil);
   border: 1px solid var(--linha);
 }
 
@@ -363,10 +561,10 @@
 }
 
 .reputacao__titulo {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -385,7 +583,7 @@
 }
 
 .reputacao__estrela {
-  color: #f59e0b;
+  color: var(--amarelo-escuro);
   font-size: 16px;
   line-height: 1;
 }
@@ -404,7 +602,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--raio-pill);
   font-size: 12px;
   font-weight: 600;
   background: var(--branco);

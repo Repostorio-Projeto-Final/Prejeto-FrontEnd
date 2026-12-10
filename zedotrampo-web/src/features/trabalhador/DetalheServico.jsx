@@ -23,7 +23,6 @@ export default function DetalheServico() {
   );
   const [erro, setErro] = useState('');
 
-  // Enriquecer detalhes completos (descrição, categoria, reputação da empresa) via GET /servicos/{id}
   useEffect(() => {
     let cancelado = false;
 
@@ -109,7 +108,6 @@ export default function DetalheServico() {
       if (atualizado) {
         setServico((prev) => ({ ...prev, ...atualizado, status: 'ACEITO' }));
       } else {
-        // Como o PATCH retorna 204 No Content, busca os detalhes completos (endereço + telefone da empresa)
         try {
           const detalhe = await api.detalheServico(servico.id);
           if (detalhe) {
@@ -158,7 +156,8 @@ export default function DetalheServico() {
     );
   }
 
-  const statusAtual = fase === 'aceito' && (!servico.status || servico.status === 'ABERTO') ? 'ACEITO' : servico.status;
+  const statusAtual =
+    fase === 'aceito' && (!servico.status || servico.status === 'ABERTO') ? 'ACEITO' : servico.status;
   const revelarExato = fase === 'aceito' || (statusAtual && statusAtual !== 'ABERTO');
   const podeFalarWhatsApp = statusAtual === 'ACEITO' || statusAtual === 'EM_ANDAMENTO';
   const telefoneEmpresa = servico.empresaTelefone ?? servico.contato;
@@ -181,12 +180,13 @@ export default function DetalheServico() {
 
       <div className="detalhe">
         <section className="cartao detalhe__principal">
-          <div>
+          <div className="detalhe__selos">
             <span className={revelarExato ? 'selo selo--aceito' : 'selo selo--aberto'}>
               {revelarExato ? statusAtual || 'ACEITO' : 'ABERTO'}
             </span>
             {servico.categoria && <span className="selo selo--cinza">{servico.categoria}</span>}
           </div>
+
           <h2>{servico.titulo}</h2>
           <p className="muted">{[servico.empresa, servico.bairro].filter(Boolean).join(', ')}</p>
 
@@ -214,10 +214,10 @@ export default function DetalheServico() {
           </dl>
 
           {servico.descricao && (
-            <>
+            <div className="detalhe__descricao">
               <h4>Descrição</h4>
               <p>{servico.descricao}</p>
-            </>
+            </div>
           )}
 
           {revelarExato ? (
@@ -247,16 +247,18 @@ export default function DetalheServico() {
         </section>
 
         <aside className="cartao detalhe__lateral">
-          <span className="muted">Valor</span>
-          <strong className="valor valor--grande">{moeda(servico.valor, 2)}</strong>
-          {servico.distanciaKm != null && (
-            <p className="muted">
-              Distância <strong className="distancia">{km(servico.distanciaKm)}</strong>
-            </p>
-          )}
+          <div className="detalhe__lateral-topo">
+            <span className="muted">Valor</span>
+            <strong className="valor valor--grande">{moeda(servico.valor, 2)}</strong>
+            {servico.distanciaKm != null && (
+              <p className="muted">
+                Distância <strong className="distancia">{km(servico.distanciaKm)}</strong>
+              </p>
+            )}
+          </div>
 
           {revelarExato ? (
-            <>
+            <div className="detalhe__lateral-acoes">
               <div className="alerta alerta--ok" role="status">
                 Serviço aceito! Ele já aparece nos seus serviços.
               </div>
@@ -293,18 +295,18 @@ export default function DetalheServico() {
               <Link className="btn btn--secundario btn--cheio" to="/meus-servicos">
                 Ir para Meus serviços
               </Link>
-            </>
+            </div>
           ) : fase === 'jaAceito' ? (
-            <>
+            <div className="detalhe__lateral-acoes">
               <div className="alerta alerta--erro" role="alert">
                 Outro trabalhador aceitou este serviço antes de você.
               </div>
               <Link className="btn btn--primario btn--cheio" to="/buscar">
                 Ver outros serviços
               </Link>
-            </>
+            </div>
           ) : (
-            <>
+            <div className="detalhe__lateral-acoes">
               {erro && (
                 <div className="alerta alerta--erro" role="alert">
                   <p>{erro}</p>
@@ -324,7 +326,7 @@ export default function DetalheServico() {
                 {fase === 'aceitando' ? 'Aceitando...' : 'Aceitar serviço'}
               </button>
               <p className="muted pequeno">Se outro trabalhador aceitar antes, você será avisado.</p>
-            </>
+            </div>
           )}
         </aside>
       </div>

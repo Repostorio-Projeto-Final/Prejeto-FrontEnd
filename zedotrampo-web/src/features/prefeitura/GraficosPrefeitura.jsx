@@ -8,7 +8,7 @@ export function MetricasResumo({ carregando, totalConcluidos, distanciaMedia, pc
 
   return (
     <section className="grade-metricas" aria-label="Resumo geral">
-      <article className="cartao metrica">
+      <article className="cartao metrica metrica--destaque">
         <span className="muted">Total de serviços concluídos</span>
         <strong className="metrica__valor">{totalConcluidos}</strong>
         <span className="muted pequeno">Histórico consolidado na plataforma</span>
@@ -21,9 +21,9 @@ export function MetricasResumo({ carregando, totalConcluidos, distanciaMedia, pc
       </article>
 
       <article className="cartao metrica">
-        <div className="meu__topo">
+        <div className="metrica__topo">
           <span className="muted">Trabalhando perto de casa</span>
-          <strong className="distancia">{percentual(pctPertoCasa)}</strong>
+          <span className="metrica__pill">Raio {raio} km</span>
         </div>
         <strong className="metrica__valor">{percentual(pctPertoCasa)}</strong>
         <div
@@ -36,7 +36,7 @@ export function MetricasResumo({ carregando, totalConcluidos, distanciaMedia, pc
         >
           <div className="barra-progresso__preenchimento" style={{ width: `${pctPertoCasa}%` }} />
         </div>
-        <span className="muted pequeno">Dentro do raio de {raio} km</span>
+        <span className="muted pequeno">Atuação dentro do raio selecionado</span>
       </article>
     </section>
   );
@@ -73,7 +73,7 @@ export function GraficoServicosPorBairro({
         <p className="muted">Carregando dados por bairro...</p>
       ) : bairrosOrdenados.length === 0 ? (
         <div className="estado">
-          <h3>Nenhum serviço registado por bairro</h3>
+          <h3>Nenhum serviço registrado por bairro</h3>
           <p>Os dados aparecerão aqui assim que houver serviços concluídos.</p>
         </div>
       ) : (
@@ -132,7 +132,7 @@ export function GraficoOfertaDemanda({
             <i className="legenda-cor legenda-cor--demanda" /> Aceitos (Demanda)
           </span>
           {mostrarExportar && (
-            <button type="button" className="btn btn--secundario btn--pequeno" onClick={onExportarCsv}>
+            <button type="button" className="btn btn--primario btn--pequeno" onClick={onExportarCsv}>
               Exportar CSV
             </button>
           )}
