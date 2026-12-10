@@ -1,0 +1,185 @@
+/* ---------- responsividade consolidada por breakpoint ---------- */
+@media (max-width: 1024px) {
+  .prefeitura {
+    grid-template-columns: 1fr;
+  }
+
+  .prefeitura__menu {
+    position: static;
+    grid-template-columns: 1fr;
+  }
+
+  .prefeitura__nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .prefeitura__item {
+    text-align: center;
+  }
+
+  .grade-metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .auth__marca {
+    padding: 36px 28px;
+  }
+
+  .busca,
+  .detalhe {
+    grid-template-columns: 1fr;
+  }
+
+  .busca__mapa {
+    position: static;
+    order: -1;
+  }
+
+  .radar {
+    max-height: 360px;
+  }
+
+  .topo__nome,
+  .topo__identidade {
+    display: none;
+  }
+
+  .mobile-alternancia {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--branco);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--linha);
+    box-shadow: var(--sombra);
+  }
+
+  .mobile-alternancia__btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .mobile-alternancia__btn.is-ativo {
+    background: var(--vermelho);
+    color: #ffffff;
+  }
+
+  .busca-pagina--mobile-lista .busca__mapa {
+    display: none;
+  }
+
+  .busca-pagina--mobile-mapa .busca__lista {
+    display: none;
+  }
+
+  .busca-pagina--mobile-mapa .busca {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .busca-pagina--mobile-mapa .busca__mapa {
+    display: block;
+    position: static;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .busca-pagina--mobile-mapa .radar {
+    aspect-ratio: auto;
+    width: 100%;
+    height: calc(100dvh - 220px);
+    min-height: 440px;
+    max-height: 720px;
+  }
+}
+
+@media (max-width: 768px) {
+  .grade-metricas {
+    grid-template-columns: 1fr;
+  }
+
+  .barra-linha {
+    grid-template-columns: 110px minmax(0, 1fr) 36px;
+  }
+
+  .barra-dupla {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .radar__card {
+    right: 12px;
+    bottom: 54px;
+    max-width: none;
+  }
+
+  .topo__config-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .grade-form {
+    grid-template-columns: 1fr;
+  }
+
+  .topo__conteudo {
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .topo__links a {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  .marca {
+    display: none;
+  }
+
+  .prefeitura__nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prefeitura__mapa-wrap {
+    height: 270px;
+  }
+
+  .mapa-acoes-topo {
+    align-items: stretch;
+  }
+
+  .camada-seletor {
+    align-self: flex-start;
+  }
+
+  .menu-gatilho__rotulo {
+    display: none;
+  }
+
+  .config-item {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,15 @@
+@import './tokens.css';
+@import './base.css';
+@import './ui.css';
+@import './layout.css';
+@import './modais.css';
+@import './mapas.css';
+
+/* Estilos isolados por domínio */
+@import '../features/auth/auth.css';
+@import '../features/conta/conta.css';
+@import '../features/trabalhador/trabalhador.css';
+@import '../features/prefeitura/prefeitura.css';
+
+/* Breakpoints consolidados (mantidos por último para preservar a cascata) */
+@import './responsividade.css';

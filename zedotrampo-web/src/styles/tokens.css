@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Laranja principal com contraste adequado para texto branco em botões/badges */
+  --laranja: #c2410c;
+  --laranja-escuro: #9a3412;
+  --laranja-claro: #ffedd5;
+  /* Aliases --vermelho* mantidos para compatibilidade sem alterar o visual */
+  --vermelho: var(--laranja);
+  --vermelho-escuro: var(--laranja-escuro);
+  --vermelho-claro: var(--laranja-claro);
+
+  /* Superfícies neutras quentes e tinta escura de alta leitura */
+  --tinta: #18181b;
+  --muted: #57534e;
+  --linha: #e4e2dd;
+  --fundo: #f7f5f2;
+  --branco: #ffffff;
+
+  /* Cores complementares e semânticas */
+  --azul-rota: #2563eb;
+  --azul-escuro: #1d4ed8;
+  --azul-claro: #dbeafe;
+  --petroleo: #0f766e;
+  --verde: #15803d;
+  --verde-claro: #dcfce7;
+  --ambar-claro: #fef3c7;
+  --ambar-texto: #92400e;
+
+  --raio: 10px;
+  --sombra: 0 1px 2px rgba(24, 24, 27, 0.06), 0 4px 16px rgba(24, 24, 27, 0.05);
+  color-scheme: light;
+}
+
+/* Preferências visuais e de acessibilidade aplicadas no elemento <html> */
+html[data-densidade='compacta'] .busca__lista {
+  gap: 8px;
+}
+
+html[data-densidade='compacta'] .servico {
+  padding: 12px 14px;
+}
+
+html[data-densidade='compacta'] .cartao {
+  padding: 18px;
+}
+
+html[data-texto-ampliado='true'] {
+  font-size: 17px;
+}
+
+html[data-movimento-reduzido='true'] *,
+html[data-movimento-reduzido='true'] *::before,
+html[data-movimento-reduzido='true'] *::after {
+  transition: none !important;
+  animation: none !important;
+}

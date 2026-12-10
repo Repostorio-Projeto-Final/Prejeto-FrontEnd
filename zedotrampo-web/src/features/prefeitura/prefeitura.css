@@ -1,0 +1,232 @@
+/* ---------- painel da prefeitura e observatório territorial ---------- */
+.prefeitura {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.prefeitura__menu {
+  background: var(--tinta);
+  color: #fff;
+  border-radius: 14px;
+  padding: 20px 14px;
+  display: grid;
+  gap: 18px;
+  position: sticky;
+  top: 80px;
+}
+
+.prefeitura__titulo-menu {
+  padding: 0 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.prefeitura__titulo-menu .muted {
+  color: #a1a7b3;
+}
+
+.prefeitura__nav {
+  display: grid;
+  gap: 4px;
+}
+
+.prefeitura__item {
+  border: 0;
+  background: transparent;
+  color: #d0d4dc;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.prefeitura__item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.prefeitura__item--ativo {
+  background: var(--vermelho);
+  color: #fff;
+  font-weight: 600;
+}
+
+.prefeitura__conteudo {
+  display: grid;
+  gap: 20px;
+}
+
+.prefeitura__mapa-wrap {
+  height: 360px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  box-shadow: inset 0 1px 2px rgba(22, 24, 29, 0.04);
+}
+
+.prefeitura__destaque-bairro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+}
+
+.grade-metricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metrica {
+  display: grid;
+  gap: 8px;
+}
+
+.metrica__valor {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+.barra-progresso {
+  height: 10px;
+  background: var(--fundo);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-progresso__preenchimento {
+  height: 100%;
+  background: var(--verde);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.painel-bloco {
+  display: grid;
+  gap: 18px;
+}
+
+.painel-bloco h3 {
+  font-size: 18px;
+}
+
+.grafico-barras {
+  display: grid;
+  gap: 12px;
+}
+
+.barra-linha {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 44px;
+  gap: 12px;
+  align-items: center;
+}
+
+.barra-linha--clicavel {
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background 0.14s;
+}
+
+.barra-linha--clicavel:hover {
+  background: var(--fundo);
+}
+
+.barra-linha--ativa {
+  background: var(--vermelho-claro);
+}
+
+.barra-linha__rotulo {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.barra-linha__trilho {
+  height: 12px;
+  background: var(--fundo);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-linha__valor {
+  height: 100%;
+  background: var(--vermelho);
+  border-radius: 999px;
+}
+
+.barra-linha__valor--oferta {
+  background: var(--tinta);
+}
+
+.barra-linha__valor--demanda {
+  background: var(--verde);
+}
+
+.barra-linha__numero {
+  text-align: right;
+  font-size: 14px;
+}
+
+.barra-dupla {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.barra-dupla__grupo {
+  display: grid;
+  gap: 4px;
+}
+
+.barra-dupla__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  gap: 8px;
+  align-items: center;
+}
+
+.legenda-grafico {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legenda-grafico span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda-cor {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legenda-cor--oferta {
+  background: var(--tinta);
+}
+
+.legenda-cor--demanda {
+  background: var(--verde);
+}

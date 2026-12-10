@@ -1,0 +1,413 @@
+/* ---------- botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--branco);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn--primario {
+  background: var(--vermelho);
+  color: #fff;
+}
+
+.btn--primario:hover:not(:disabled) {
+  background: var(--vermelho-escuro);
+}
+
+.btn--secundario {
+  background: var(--branco);
+  border-color: var(--linha);
+  color: var(--tinta);
+}
+
+.btn--secundario:hover:not(:disabled) {
+  background: var(--fundo);
+}
+
+.btn--perigo {
+  background: var(--branco);
+  border-color: var(--vermelho);
+  color: var(--vermelho);
+}
+
+.btn--perigo:hover:not(:disabled) {
+  background: var(--vermelho-claro);
+}
+
+.btn--cheio {
+  width: 100%;
+}
+
+.btn--pequeno {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.btn--texto {
+  background: none;
+  color: var(--vermelho);
+  padding: 6px 8px;
+}
+
+.btn--texto:hover {
+  background: var(--vermelho-claro);
+}
+
+/* ---------- formulários ---------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  padding: 11px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--branco);
+  font-size: 15px;
+  color: var(--tinta);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  border-color: var(--vermelho);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.16);
+}
+
+.campo--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo--inline select {
+  padding: 8px 10px;
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--vermelho);
+}
+
+.grade-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.rodape-form {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.contador {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ---------- alertas ---------- */
+.alerta {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.alerta--erro {
+  background: var(--vermelho-claro);
+  color: var(--vermelho-escuro);
+}
+
+.alerta--aviso {
+  background: var(--ambar-claro);
+  color: var(--ambar-texto);
+  margin-top: 8px;
+}
+
+.alerta--ok,
+.alerta--sucesso {
+  background: var(--verde-claro);
+  color: var(--verde);
+  font-weight: 600;
+}
+
+/* ---------- cartões, chips e estados ---------- */
+.cartao {
+  background: var(--branco);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+  padding: 24px;
+  border: 1px solid rgba(22, 24, 29, 0.06);
+}
+
+.cartao--form {
+  width: 100%;
+  max-width: 380px;
+  display: grid;
+  gap: 16px;
+}
+
+.cartao--larga {
+  max-width: 560px;
+}
+
+.cartao--form h2 {
+  font-size: 22px;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  border: 1px solid var(--linha);
+  background: var(--branco);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip--ativo {
+  background: var(--vermelho);
+  border-color: var(--vermelho);
+  color: #fff;
+}
+
+.estado {
+  text-align: center;
+  color: var(--muted);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 28px 20px;
+}
+
+.estado h3 {
+  color: var(--tinta);
+}
+
+.grade-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- toasts ---------- */
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  display: grid;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 40px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(22, 24, 29, 0.18);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toast--ok {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.toast--erro {
+  background: var(--vermelho);
+  color: #fff;
+}
+
+.toast--aviso {
+  background: var(--ambar-claro);
+  color: var(--ambar-texto);
+  border: 1px solid #f0d78c;
+}
+
+.toast__fechar {
+  border: 0;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+/* ---------- esqueletos de carregamento ---------- */
+.esqueleto-coluna {
+  display: grid;
+  gap: 10px;
+}
+
+.esqueleto {
+  background: linear-gradient(90deg, #eceef2 25%, #f6f7f9 50%, #eceef2 75%);
+  background-size: 200% 100%;
+  animation: pulso 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+.esqueleto--quadrado {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.esqueleto--titulo {
+  height: 18px;
+  width: 65%;
+}
+
+.esqueleto--linha {
+  height: 13px;
+  width: 85%;
+}
+
+.esqueleto--curta {
+  height: 13px;
+  width: 40%;
+}
+
+.esqueleto--botao {
+  height: 32px;
+  width: 96px;
+  border-radius: 8px;
+}
+
+.esqueleto--grande {
+  height: 34px;
+  width: 55%;
+}
+
+@keyframes pulso {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+
+/* ---------- botão WhatsApp (T01) ---------- */
+.btn--whatsapp {
+  background: var(--verde);
+  color: #fff;
+}
+
+.btn--whatsapp:hover:not(:disabled) {
+  background: #166534;
+}
+
+/* ---------- resumo de reputação e tags (T02) ---------- */
+.reputacao {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+}
+
+.reputacao--compacta {
+  padding: 10px 12px;
+}
+
+.reputacao__titulo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.reputacao__metricas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  font-size: 14px;
+}
+
+.reputacao__nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.reputacao__estrela {
+  color: #f59e0b;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.reputacao__item {
+  color: var(--tinta);
+}
+
+.reputacao__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reputacao__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--branco);
+  color: var(--tinta);
+  border: 1px solid var(--linha);
+}

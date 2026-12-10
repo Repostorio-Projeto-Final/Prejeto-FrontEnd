@@ -1,16 +1,53 @@
-# React + Vite
+# Zé do Trampo — Front-end Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web em **React 19 + Vite 6 + Leaflet** para conexão rápida entre empresas locais e trabalhadores por proximidade geográfica, com painel analítico para gestão municipal.
 
-Currently, two official plugins are available:
+## Scripts disponíveis
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install     # Instala as dependências
+npm run dev     # Inicia o servidor de desenvolvimento (http://localhost:5173)
+npm run build   # Gera o bundle de produção em dist/
+npm run preview # Visualiza o build de produção localmente
+```
 
-## React Compiler
+Configure a URL do back-end copiando `.env.example` para `.env`:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```env
+VITE_API_URL=http://localhost:8080
+```
 
-## Expanding the ESLint configuration
+## Arquitetura do projeto (`src/`)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+src/
+├── main.jsx                 # Entrypoint da aplicação
+├── App.jsx                  # Definição de rotas públicas e protegidas por perfil
+├── styles/                  # CSS modularizado por responsabilidade
+│   ├── index.css            # Índice único de estilos
+│   ├── tokens.css           # Tokens de cor, sombra, tipografia e acessibilidade
+│   ├── base.css             # Reset e elementos HTML base
+│   ├── ui.css               # Componentes primitivos (botões, inputs, alertas, cartões, chips, toasts)
+│   ├── layout.css           # Cabeçalho sticky, navegação, avatar e menu gaveta
+│   ├── modais.css           # Modais, tabelas de dados (<dl>) e avaliação por estrelas
+│   ├── mapas.css            # Estilos compartilhados do Leaflet, pinos, camadas e autocomplete
+│   └── responsividade.css   # Breakpoints consolidados (1024px, 960px, 768px, 640px, 560px)
+├── services/                # Integrações HTTP e geoespaciais
+│   ├── apiClient.js         # Cliente REST da API Zé do Trampo
+│   ├── geoRotas.js          # GPS, cálculo Haversine, privacidade (~500m), OSRM e links externos
+│   └── geocodificacao.js    # Consulta de CEP (BrasilAPI/ViaCEP), Nominatim e Photon
+├── utils/                   # Utilitários puros e persistência local
+│   ├── formatar.js          # Formatação de moeda, datas, duração, distância e CNPJ
+│   ├── storageBusca.js      # Persistência de bairro e raio de busca
+│   ├── storageAvaliados.js  # Controle de serviços avaliados
+│   └── configuracoes.js     # Preferências locais de mapa, leitura e acessibilidade
+├── context/                 # Contextos globais (AuthContext e ToastContext)
+├── routes/                  # Guardas de rota (RotaProtegida e RotaPublica)
+├── components/              # Componentes UI compartilhados (layout, ui, modais, mapa)
+└── features/                # Módulos de tela organizados por domínio
+    ├── auth/                # Login e Cadastro
+    ├── conta/               # Perfil (Trabalhador/Empresa) e Configurações
+    ├── trabalhador/         # BuscarServicos, DetalheServico e MeusServicos
+    ├── empresa/             # EmpresaServicos, EmpresaDetalheServico e PublicarServico
+    └── prefeitura/          # PainelPrefeitura, MapaTerritorialBairros e GraficosPrefeitura
+```

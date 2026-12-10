@@ -1,19 +1,24 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import { RotaProtegida, RotaPublica } from './components/Rotas';
-import Layout from './components/Layout';
-import Login from './pages/Login';
-import Cadastro from './pages/Cadastro';
-import BuscarServicos from './pages/BuscarServicos';
-import DetalheServico from './pages/DetalheServico';
-import MeusServicos from './pages/MeusServicos';
-import EmpresaServicos from './pages/EmpresaServicos';
-import PublicarServico from './pages/PublicarServico';
-import EmpresaDetalheServico from './pages/EmpresaDetalheServico';
-import PainelPrefeitura from './pages/PainelPrefeitura';
-import Perfil from './pages/Perfil';
-import Configuracoes from './pages/Configuracoes';
+import { RotaProtegida, RotaPublica } from './routes/Rotas';
+import Layout from './components/layout/Layout';
+
+import Login from './features/auth/Login';
+import Cadastro from './features/auth/Cadastro';
+
+import BuscarServicos from './features/trabalhador/buscar/BuscarServicos';
+import DetalheServico from './features/trabalhador/DetalheServico';
+import MeusServicos from './features/trabalhador/MeusServicos';
+
+import EmpresaServicos from './features/empresa/EmpresaServicos';
+import EmpresaDetalheServico from './features/empresa/EmpresaDetalheServico';
+import PublicarServico from './features/empresa/publicar/PublicarServico';
+
+import PainelPrefeitura from './features/prefeitura/PainelPrefeitura';
+
+import Perfil from './features/conta/Perfil';
+import Configuracoes from './features/conta/Configuracoes';
 
 export default function App() {
   return (

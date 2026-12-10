@@ -1,0 +1,178 @@
+/* ---------- busca, cards de serviço, detalhes e status ---------- */
+.mobile-alternancia {
+  display: none;
+}
+
+.busca {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.busca__lista {
+  display: grid;
+  gap: 12px;
+}
+
+.busca__mapa {
+  position: sticky;
+  top: 80px;
+}
+
+.servico {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.servico--ativo {
+  border-color: var(--vermelho);
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14);
+}
+
+.servico__inicial {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--vermelho-claro);
+  color: var(--vermelho);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.servico__info h3 {
+  font-size: 16px;
+}
+
+.servico__acao {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+.valor {
+  color: var(--vermelho);
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.valor--grande {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.distancia {
+  color: var(--verde);
+  font-weight: 700;
+}
+
+/* ---------- detalhe do serviço ---------- */
+.detalhe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.detalhe__principal {
+  display: grid;
+  gap: 10px;
+}
+
+.detalhe__principal h2 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin-top: 4px;
+}
+
+.detalhe__lateral {
+  display: grid;
+  gap: 12px;
+}
+
+.selo {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.selo--aberto {
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.selo--aceito {
+  background: #e5eefc;
+  color: #1d4fa3;
+}
+
+.selo--andamento {
+  background: var(--ambar-claro);
+  color: var(--ambar-texto);
+}
+
+.selo--concluido {
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.selo--cancelado {
+  background: var(--vermelho-claro);
+  color: var(--vermelho-escuro);
+}
+
+.selo--cinza {
+  background: var(--fundo);
+  color: var(--muted);
+}
+
+.detalhe h4 {
+  font-size: 15px;
+}
+
+.trabalhador-card {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- cartões de meus serviços ---------- */
+.meu {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.meu h3 {
+  font-size: 17px;
+  margin-top: 4px;
+}
+
+.meu__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.meu__acoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}

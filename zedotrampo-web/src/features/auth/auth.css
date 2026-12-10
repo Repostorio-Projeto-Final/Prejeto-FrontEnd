@@ -1,0 +1,96 @@
+/* ---------- login, cadastro e campo de senha ---------- */
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.auth__marca {
+  background: var(--vermelho);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 64px clamp(32px, 8vw, 110px);
+}
+
+.auth__marca h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.auth__lema {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.auth__marca ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  opacity: 0.92;
+}
+
+.auth__form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--fundo);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.aba {
+  border: 0;
+  background: none;
+  padding: 9px;
+  border-radius: 7px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.aba--ativa {
+  background: var(--branco);
+  color: var(--vermelho);
+  box-shadow: var(--sombra);
+}
+
+.campo-senha {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-senha input {
+  width: 100%;
+  padding-right: 2.6rem;
+}
+
+.campo-senha__btn {
+  position: absolute;
+  right: 0.6rem;
+  background: transparent;
+  border: 0;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666;
+}
+
+.campo-senha__btn:hover {
+  color: #222;
+}

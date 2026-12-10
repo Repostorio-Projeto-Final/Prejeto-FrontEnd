@@ -1,0 +1,258 @@
+/* ---------- cabeçalho e navegação ---------- */
+.topo {
+  background: var(--branco);
+  border-bottom: 1px solid var(--linha);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.topo__conteudo {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.marca {
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--vermelho);
+  letter-spacing: -0.02em;
+}
+
+.topo__links {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+
+.topo__links a {
+  color: var(--muted);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.topo__links a:hover {
+  background: var(--fundo);
+  text-decoration: none;
+}
+
+.topo__links a.ativo {
+  color: var(--vermelho);
+  background: var(--vermelho-claro);
+  font-weight: 600;
+}
+
+.topo__usuario {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topo__identidade {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.topo__nome {
+  font-weight: 500;
+}
+
+.topo__papel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--vermelho);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.avatar--grande {
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+}
+
+/* ---------- menu gaveta do sistema ---------- */
+.menu-gatilho {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--fundo);
+  color: var(--tinta);
+  border: 1px solid var(--linha);
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.menu-gatilho:hover,
+.menu-gatilho[aria-expanded='true'] {
+  background: var(--vermelho-claro);
+  border-color: var(--vermelho);
+  color: var(--vermelho-escuro);
+}
+
+.menu-gatilho__linhas {
+  display: grid;
+  gap: 3px;
+  width: 14px;
+}
+
+.menu-gatilho__linhas i {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: currentColor;
+  border-radius: 999px;
+}
+
+.menu-gaveta {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 248px;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(24, 24, 27, 0.16);
+  padding: 8px;
+  z-index: 1200;
+  display: grid;
+  gap: 6px;
+}
+
+.menu-gaveta__cabeca {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--linha);
+  display: grid;
+  gap: 2px;
+}
+
+.menu-gaveta__secao {
+  display: grid;
+  gap: 2px;
+}
+
+.menu-gaveta__titulo {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 4px 10px 2px;
+}
+
+.menu-gaveta__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--tinta);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s;
+}
+
+.menu-gaveta__item:hover {
+  background: var(--fundo);
+  text-decoration: none;
+}
+
+.menu-gaveta__item.is-ativo {
+  background: var(--vermelho-claro);
+  color: var(--vermelho-escuro);
+}
+
+.menu-gaveta__rodape {
+  border-top: 1px solid var(--linha);
+  padding-top: 6px;
+}
+
+.menu-gaveta__sair {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--vermelho-escuro);
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-gaveta__sair:hover {
+  background: var(--vermelho-claro);
+}
+
+/* ---------- área principal e cabeçalhos de página ---------- */
+.conteudo {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+}
+
+.pagina {
+  display: grid;
+  gap: 20px;
+}
+
+.pagina--estreita {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.pagina__cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pagina__cabeca h2 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pequeno {
+  font-size: 13px;
+}
+
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.voltar {
+  font-weight: 600;
+  font-size: 14px;
+}
