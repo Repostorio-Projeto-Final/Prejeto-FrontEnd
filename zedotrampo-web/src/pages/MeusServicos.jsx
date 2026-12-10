@@ -44,6 +44,15 @@ export default function MeusServicos() {
     carregar();
   }, [carregar]);
 
+  useEffect(() => {
+    if (modal?.tipo !== 'mapa') return;
+    const aoTeclar = (e) => {
+      if (e.key === 'Escape') setModal(null);
+    };
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [modal?.tipo]);
+
   function fecharModal() {
     setModal(null);
   }
@@ -178,36 +187,14 @@ export default function MeusServicos() {
           role="dialog"
           aria-modal="true"
           aria-label="Mapa e rota do serviço"
+          className="modal-mapa-backdrop"
           onClick={fecharModal}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            background: 'rgba(15, 23, 42, 0.55)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
         >
-          <div
-            className="cartao"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: '680px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              padding: '20px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+          <div className="cartao modal-mapa-caixa" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-mapa-caixa__topo">
               <div>
-                <h3 style={{ margin: 0 }}>{modal.servico.titulo}</h3>
-                <p className="muted" style={{ margin: '4px 0 0' }}>
+                <h3>{modal.servico.titulo}</h3>
+                <p className="muted">
                   {modal.servico.empresa} · {modal.servico.endereco || modal.servico.bairro}
                 </p>
               </div>

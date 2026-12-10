@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Circle, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { km } from './formatar';
+import { lerConfiguracoes } from './configuracoes';
 import {
   buscarRotaOsrm,
   centroAproximadoPrivacidade,
@@ -16,40 +17,25 @@ import {
 
 const iconeDestino = L.divIcon({
   className: 'pino-leaflet-wrapper',
-  html: `
-    <span style="
-      display:block;
-      width:22px;
-      height:22px;
-      border-radius:50%;
-      background:#e41e2b;
-      border:3px solid #ffffff;
-      box-shadow:0 2px 10px rgba(0,0,0,0.4);
-    " title="Local exato do serviço"></span>
-  `,
+  html: '<span class="mapa-servico__pino-destino" title="Local exato do serviço"></span>',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
 });
 
 const iconeUsuario = L.divIcon({
   className: 'pino-leaflet-wrapper',
-  html: `
-    <span style="
-      display:block;
-      width:18px;
-      height:18px;
-      border-radius:50%;
-      background:#2563eb;
-      border:3px solid #ffffff;
-      box-shadow:0 0 0 6px rgba(37,99,235,0.28);
-    " title="Sua localização"></span>
-  `,
+  html: '<span class="radar__gps-pino" title="Sua localização"></span>',
   iconSize: [18, 18],
   iconAnchor: [9, 9],
 });
 
-function AjustarEnquadramento({ pontos, centroFallback, zoomFallback }) {
+function ControladorEnquadramento({ pontos, centroLat, centroLng, zoomFallback, gatilhoCentralizar }) {
   const map = useMap();
+
+  useEffect(() => {
+    const t = setTimeout(() => map.invalidateSize(), 150);
+    return () => clearTimeout(t);
+  }, [map]);
 
   useEffect(() => {
     if (Array.isArray(pontos) && pontos.length >= 2) {
@@ -59,10 +45,10 @@ function AjustarEnquadramento({ pontos, centroFallback, zoomFallback }) {
         return;
       }
     }
-    if (centroFallback) {
-      map.setView(centroFallback, zoomFallback, { animate: true });
+    if (coordValida(centroLat, centroLng)) {
+      map.setView([centroLat, centroLng], zoomFallback, { animate: true });
     }
-  }, [map, pontos, centroFallback, zoomFallback]);
+  }, [map, pontos, centroLat, centroLng, zoomFallback, gatilhoCentralizar]);
 
   return null;
 }
@@ -73,29 +59,37 @@ export default function MapaServico({
   revelarExato = false,
   altura = '280px',
   mostrarAcoesExternas = true,
+  exibirRota = true,
 }) {
   const [origem, setOrigem] = useState(() =>
-    coordValida(origemInicial?.latitude, origemInicial?.longitude) ? origemInicial : lerGpsSalvo()
+    exibirRota
+      ? coordValida(origemInicial?.latitude, origemInicial?.longitude)
+        ? origemInicial
+        : lerGpsSalvo()
+      : null
   );
   const [rota, setRota] = useState(null);
   const [carregandoRota, setCarregandoRota] = useState(false);
+  const [buscandoGps, setBuscandoGps] = useState(false);
+  const [erroGps, setErroGps] = useState('');
+  const [camada, setCamada] = useState(() => lerConfiguracoes().camadaMapaPadrao || 'mapa');
+  const [gatilhoCentralizar, setGatilhoCentralizar] = useState(0);
 
-  // Atualiza origem caso a prop chegue depois
   useEffect(() => {
-    if (coordValida(origemInicial?.latitude, origemInicial?.longitude)) {
+    if (exibirRota && coordValida(origemInicial?.latitude, origemInicial?.longitude)) {
       setOrigem(origemInicial);
     }
-  }, [origemInicial?.latitude, origemInicial?.longitude]);
+  }, [exibirRota, origemInicial?.latitude, origemInicial?.longitude]);
 
-  // Se não houver GPS salvo, tenta obter a localização atual silenciosamente para traçar a rota
-  useEffect(() => {
-    if (coordValida(origem?.latitude, origem?.longitude)) return;
-    if (!('geolocation' in navigator)) return;
-
-    let cancelado = false;
+  function solicitarGps(silencioso = false) {
+    if (!('geolocation' in navigator)) {
+      if (!silencioso) setErroGps('Geolocalização não suportada neste navegador.');
+      return;
+    }
+    setBuscandoGps(true);
+    setErroGps('');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        if (cancelado) return;
         const atual = {
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
@@ -104,34 +98,36 @@ export default function MapaServico({
         };
         salvarGps(atual);
         setOrigem(atual);
+        setBuscandoGps(false);
       },
       () => {
-        /* mantém sem origem caso o usuário não autorize */
+        setBuscandoGps(false);
+        if (!silencioso) setErroGps('Não foi possível acessar seu GPS agora.');
       },
       { enableHighAccuracy: true, maximumAge: 30000, timeout: 8000 }
     );
+  }
 
-    return () => {
-      cancelado = true;
-    };
-  }, [origem]);
+  useEffect(() => {
+    if (!exibirRota) return;
+    if (coordValida(origem?.latitude, origem?.longitude)) return;
+    if (lerConfiguracoes().gpsAutomatico === false) return;
+    solicitarGps(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exibirRota]);
 
   const temDestino = coordValida(servico?.latitude, servico?.longitude);
 
   const destinoMapa = useMemo(() => {
     if (!temDestino) return null;
     if (revelarExato) {
-      return {
-        latitude: Number(servico.latitude),
-        longitude: Number(servico.longitude),
-      };
+      return { latitude: Number(servico.latitude), longitude: Number(servico.longitude) };
     }
     return centroAproximadoPrivacidade(servico.latitude, servico.longitude, servico.id);
   }, [temDestino, revelarExato, servico?.latitude, servico?.longitude, servico?.id]);
 
-  // Calcula rota real pelas ruas (OSRM)
   useEffect(() => {
-    if (!destinoMapa || !coordValida(origem?.latitude, origem?.longitude)) {
+    if (!exibirRota || !destinoMapa || !coordValida(origem?.latitude, origem?.longitude)) {
       setRota(null);
       return;
     }
@@ -148,75 +144,99 @@ export default function MapaServico({
       });
 
     return () => controller.abort();
-  }, [origem?.latitude, origem?.longitude, destinoMapa?.latitude, destinoMapa?.longitude]);
+  }, [exibirRota, origem?.latitude, origem?.longitude, destinoMapa?.latitude, destinoMapa?.longitude]);
 
   const pontosEnquadramento = useMemo(() => {
     if (rota?.pontos?.length >= 2) return rota.pontos;
     const pts = [];
-    if (coordValida(origem?.latitude, origem?.longitude)) {
+    if (exibirRota && coordValida(origem?.latitude, origem?.longitude)) {
       pts.push([Number(origem.latitude), Number(origem.longitude)]);
     }
     if (destinoMapa) {
       pts.push([destinoMapa.latitude, destinoMapa.longitude]);
     }
     return pts;
-  }, [rota, origem?.latitude, origem?.longitude, destinoMapa]);
+  }, [exibirRota, rota, origem?.latitude, origem?.longitude, destinoMapa]);
 
-  if (!temDestino) {
-    return null;
-  }
+  if (!temDestino || !destinoMapa) return null;
 
   const urlMaps = revelarExato ? linkGoogleMaps(servico, origem) : null;
   const urlWaze = revelarExato ? linkWaze(servico) : null;
-  const centroInicial = [destinoMapa.latitude, destinoMapa.longitude];
+  const temOrigem = exibirRota && coordValida(origem?.latitude, origem?.longitude);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '8px',
-        }}
-      >
-        <strong style={{ fontSize: '0.95rem' }}>
-          {revelarExato ? 'Local exato e rota até o serviço' : 'Região aproximada do serviço'}
-        </strong>
-        <span className="muted pequeno">
-          {revelarExato
-            ? 'Endereço liberado'
-            : 'Raio de privacidade (~500 m) · ponto exato após o aceite'}
-        </span>
+    <div className="mapa-servico">
+      <div className="mapa-servico__topo">
+        <div>
+          <strong className="mapa-servico__titulo">
+            {revelarExato
+              ? exibirRota
+                ? 'Local exato e rota até o serviço'
+                : 'Local exato do serviço'
+              : 'Região aproximada do serviço'}
+          </strong>
+          <p className="muted pequeno">
+            {revelarExato
+              ? 'Endereço liberado'
+              : 'Raio de privacidade (~500 m) · ponto exato após o aceite'}
+          </p>
+        </div>
+
+        <div className="mapa-servico__controles">
+          <div className="camada-seletor" role="group" aria-label="Camada do mapa">
+            <button
+              type="button"
+              className={`camada-seletor__btn ${camada === 'mapa' ? 'is-ativa' : ''}`}
+              onClick={() => setCamada('mapa')}
+            >
+              Mapa
+            </button>
+            <button
+              type="button"
+              className={`camada-seletor__btn ${camada === 'satelite' ? 'is-ativa' : ''}`}
+              onClick={() => setCamada('satelite')}
+            >
+              Satélite
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn--secundario btn--pequeno"
+            onClick={() => setGatilhoCentralizar((n) => n + 1)}
+          >
+            Centralizar
+          </button>
+        </div>
       </div>
 
-      <div
-        style={{
-          height: altura,
-          width: '100%',
-          borderRadius: '10px',
-          overflow: 'hidden',
-          border: '1px solid #d4d4d8',
-        }}
-      >
+      <div className="mapa-servico__quadro" style={{ height: altura }}>
         <MapContainer
-          center={centroInicial}
+          center={[destinoMapa.latitude, destinoMapa.longitude]}
           zoom={revelarExato ? 15 : 14}
           scrollWheelZoom={false}
-          style={{ height: '100%', width: '100%' }}
+          className="mapa-leaflet"
         >
-          <AjustarEnquadramento
+          <ControladorEnquadramento
             pontos={pontosEnquadramento}
-            centroFallback={centroInicial}
+            centroLat={destinoMapa.latitude}
+            centroLng={destinoMapa.longitude}
             zoomFallback={revelarExato ? 15 : 14}
+            gatilhoCentralizar={gatilhoCentralizar}
           />
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+          {camada === 'satelite' ? (
+            <TileLayer
+              attribution="Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            />
+          ) : (
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          )}
 
-          {coordValida(origem?.latitude, origem?.longitude) && (
+          {temOrigem && (
             <Marker position={[Number(origem.latitude), Number(origem.longitude)]} icon={iconeUsuario}>
               <Tooltip direction="top" offset={[0, -10]}>
                 Sua posição
@@ -224,33 +244,33 @@ export default function MapaServico({
             </Marker>
           )}
 
-          {rota?.pontos?.length >= 2 && (
+          {exibirRota && rota?.pontos?.length >= 2 && (
             <Polyline
               positions={rota.pontos}
               pathOptions={{
                 color: revelarExato ? '#2563eb' : '#64748b',
                 weight: 4,
-                opacity: 0.85,
+                opacity: 0.88,
                 dashArray: rota.estimada || !revelarExato ? '8 8' : undefined,
               }}
             />
           )}
 
           {revelarExato ? (
-            <Marker position={centroInicial} icon={iconeDestino}>
+            <Marker position={[destinoMapa.latitude, destinoMapa.longitude]} icon={iconeDestino}>
               <Tooltip direction="top" offset={[0, -12]}>
                 {servico.endereco || servico.titulo}
               </Tooltip>
             </Marker>
           ) : (
             <Circle
-              center={centroInicial}
+              center={[destinoMapa.latitude, destinoMapa.longitude]}
               radius={500}
               pathOptions={{
-                color: '#e41e2b',
+                color: '#2563eb',
                 weight: 2,
-                fillColor: '#e41e2b',
-                fillOpacity: 0.16,
+                fillColor: '#2563eb',
+                fillOpacity: 0.14,
               }}
             >
               <Tooltip sticky>Região aproximada: {servico.bairro}</Tooltip>
@@ -259,40 +279,38 @@ export default function MapaServico({
         </MapContainer>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '8px',
-          padding: '10px 12px',
-          borderRadius: '8px',
-          background: '#f8fafc',
-          border: '1px solid #e2e8f0',
-          fontSize: '0.9rem',
-        }}
-      >
-        {carregandoRota ? (
-          <span className="muted">Calculando trajeto real pelas ruas...</span>
-        ) : rota ? (
-          <span>
-            <strong>{km(rota.distanciaKm)}</strong>{' '}
-            {rota.estimada ? '(estimativa)' : 'pelas ruas'} · Carro:{' '}
-            <strong>~{formatarTempo(rota.tempoCarroMin)}</strong> · A pé:{' '}
-            <strong>~{formatarTempo(rota.tempoPeMin)}</strong>
-          </span>
-        ) : (
-          <span className="muted">
-            {revelarExato
-              ? 'Ative o GPS no navegador para ver o tempo de deslocamento.'
-              : `Região de ${servico.bairro}. Ative o GPS para estimar o deslocamento.`}
-          </span>
-        )}
+      {(exibirRota || (revelarExato && mostrarAcoesExternas && (urlMaps || urlWaze))) && (
+        <div className="mapa-servico__rodape">
+          <div className="mapa-servico__info">
+            {exibirRota &&
+              (carregandoRota ? (
+                <span className="muted">Calculando trajeto real pelas ruas...</span>
+              ) : rota ? (
+                <span>
+                  <strong>{km(rota.distanciaKm)}</strong>{' '}
+                  {rota.estimada ? '(estimativa)' : 'pelas ruas'} · Carro:{' '}
+                  <strong>~{formatarTempo(rota.tempoCarroMin)}</strong> · A pé:{' '}
+                  <strong>~{formatarTempo(rota.tempoPeMin)}</strong>
+                </span>
+              ) : (
+                <span className="muted">
+                  {erroGps || `Região de ${servico.bairro}. Ative o GPS para calcular a rota.`}
+                </span>
+              ))}
+          </div>
 
-        {revelarExato && mostrarAcoesExternas && (urlMaps || urlWaze) && (
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {urlMaps && (
+          <div className="mapa-servico__acoes">
+            {exibirRota && (
+              <button
+                type="button"
+                className="btn btn--secundario btn--pequeno"
+                disabled={buscandoGps}
+                onClick={() => solicitarGps(false)}
+              >
+                {buscandoGps ? 'Localizando...' : temOrigem ? 'Atualizar GPS' : 'Usar meu GPS'}
+              </button>
+            )}
+            {revelarExato && mostrarAcoesExternas && urlMaps && (
               <a
                 href={urlMaps}
                 target="_blank"
@@ -302,7 +320,7 @@ export default function MapaServico({
                 Google Maps
               </a>
             )}
-            {urlWaze && (
+            {revelarExato && mostrarAcoesExternas && urlWaze && (
               <a
                 href={urlWaze}
                 target="_blank"
@@ -313,8 +331,8 @@ export default function MapaServico({
               </a>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

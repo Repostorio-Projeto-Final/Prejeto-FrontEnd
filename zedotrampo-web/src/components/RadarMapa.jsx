@@ -383,9 +383,9 @@ export default function RadarMapa({
           center={posicaoCentro}
           radius={raioKm * 1000}
           pathOptions={{
-            color: '#e41e2b',
+            color: '#2563eb',
             weight: 2,
-            fillColor: '#e41e2b',
+            fillColor: '#2563eb',
             fillOpacity: 0.12,
           }}
         />

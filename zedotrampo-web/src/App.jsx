@@ -13,6 +13,7 @@ import PublicarServico from './pages/PublicarServico';
 import EmpresaDetalheServico from './pages/EmpresaDetalheServico';
 import PainelPrefeitura from './pages/PainelPrefeitura';
 import Perfil from './pages/Perfil';
+import Configuracoes from './pages/Configuracoes';
 
 export default function App() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
                 </Route>
 
                 <Route path="/perfil" element={<Perfil />} />
+                <Route path="/configuracoes" element={<Configuracoes />} />
               </Route>
             </Route>
 

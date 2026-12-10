@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import StatusSelo from '../components/StatusSelo';
 import ModalCancelar from '../components/ModalCancelar';
 import ModalAvaliar from '../components/ModalAvaliar';
+import MapaServico from '../components/MapaServico';
 import { jaAvaliou } from '../components/avaliados';
 import { dataHoraCompleta, duracao, km, moeda } from '../components/formatar';
 
@@ -122,6 +123,14 @@ export default function EmpresaDetalheServico() {
               <p>{servico.descricao}</p>
             </>
           )}
+
+          <MapaServico
+            servico={servico}
+            revelarExato
+            exibirRota={false}
+            altura="250px"
+            mostrarAcoesExternas
+          />
 
           {temTrabalhador && (
             <div className="trabalhador-card">

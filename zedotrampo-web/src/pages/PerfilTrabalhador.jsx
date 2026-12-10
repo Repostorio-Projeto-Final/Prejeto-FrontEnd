@@ -35,11 +35,13 @@ export default function PerfilTrabalhador() {
   }, []);
 
   useEffect(() => {
-    if (!usuario?.trabalhadorId) return;
+    const idTrab = usuario?.trabalhadorId;
+    if (!idTrab) return;
+    let cancelado = false;
     api
-      .perfilTrabalhador(usuario.trabalhadorId)
+      .perfilTrabalhador(idTrab)
       .then((dados) => {
-        if (!dados) return;
+        if (cancelado || !dados) return;
         atualizarUsuario({
           nome: dados.nome ?? usuario.nome,
           email: dados.email ?? usuario.email,
@@ -52,9 +54,16 @@ export default function PerfilTrabalhador() {
         if (dados.bairroId) setBairroId(dados.bairroId);
         if (dados.raioMaxKm) setRaio(dados.raioMaxKm);
       })
-      .catch(() => {
-        /* Endpoint de perfil opcional no back-end */
+      .catch((err) => {
+        if (cancelado) return;
+        // Endpoint GET /trabalhadores/{id} pode não existir no back-end ainda
+        if (err?.status !== 404 && err?.status !== 405 && err?.status !== 0) {
+          setErro((atual) => atual || err.message);
+        }
       });
+    return () => {
+      cancelado = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usuario?.trabalhadorId]);
 

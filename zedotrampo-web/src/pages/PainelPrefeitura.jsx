@@ -6,6 +6,7 @@ import { api } from '../api/client';
 import { EsqueletoMetricas } from '../components/Esqueleto';
 import { km, percentual } from '../components/formatar';
 import { coordValida } from '../components/geoRotas';
+import { lerConfiguracoes } from '../components/configuracoes';
 
 const RAIOS = [5, 10, 20];
 
@@ -51,7 +52,7 @@ const COORD_BAIRROS_REF = {
 function normalizarBairro(nome) {
   return String(nome || '')
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
 }
@@ -66,7 +67,6 @@ function resolverCoordenadaBairro(nomeBairro, mapaCatalogo, indiceFallback, tota
   if (ref) {
     return { lat: ref.lat, lng: ref.lng, aproximada: false };
   }
-  // Distribuição radial leve em torno do centro do Rio quando um bairro novo não tem coordenada explícita
   const total = Math.max(1, totalFallback);
   const ang = (indiceFallback * 2 * Math.PI) / total;
   const raioGraus = 0.035 + (indiceFallback % 3) * 0.018;
@@ -78,14 +78,24 @@ function resolverCoordenadaBairro(nomeBairro, mapaCatalogo, indiceFallback, tota
 }
 
 function corPorDemanda(pctAceite) {
-  if (pctAceite >= 75) return '#1b8a4b'; // Alta absorção / demanda forte
-  if (pctAceite >= 45) return '#d97706'; // Atenção / equilíbrio moderado
-  return '#e41e2b'; // Demanda reprimida / gap de oferta
+  if (pctAceite >= 75) return '#1b8a4b';
+  if (pctAceite >= 45) return '#d97706';
+  return '#e41e2b';
 }
 
-function EnquadrarMapaBolhas({ pontos }) {
+function EnquadrarMapaBolhas({ pontos, bolhaFoco, resetSeq }) {
   const map = useMap();
+
   useEffect(() => {
+    const id = setTimeout(() => map.invalidateSize(), 120);
+    return () => clearTimeout(id);
+  }, [map]);
+
+  useEffect(() => {
+    if (bolhaFoco && coordValida(bolhaFoco.lat, bolhaFoco.lng)) {
+      map.flyTo([bolhaFoco.lat, bolhaFoco.lng], 13, { duration: 0.45 });
+      return;
+    }
     if (!Array.isArray(pontos) || pontos.length === 0) {
       map.setView([CENTRO_RIO_PADRAO.latitude, CENTRO_RIO_PADRAO.longitude], 11, { animate: false });
       return;
@@ -98,7 +108,8 @@ function EnquadrarMapaBolhas({ pontos }) {
     if (bounds.isValid()) {
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13, animate: true });
     }
-  }, [map, pontos]);
+  }, [map, pontos, bolhaFoco?.lat, bolhaFoco?.lng, resetSeq]);
+
   return null;
 }
 
@@ -107,6 +118,8 @@ export default function PainelPrefeitura() {
   const [raio, setRaio] = useState(10);
   const [ordenacao, setOrdenacao] = useState('DESC');
   const [bairroFoco, setBairroFoco] = useState(null);
+  const [resetSeq, setResetSeq] = useState(0);
+  const [camadaMapa, setCamadaMapa] = useState(() => lerConfiguracoes().camadaMapaPadrao || 'mapa');
 
   const [resumo, setResumo] = useState(null);
   const [porBairro, setPorBairro] = useState([]);
@@ -297,7 +310,7 @@ export default function PainelPrefeitura() {
         const taxa = pub > 0 ? Math.round((ace / pub) * 100) : 0;
         return `"${b.bairro}",${b.total},${pub},${ace},${taxa}%`;
       })
-      .join('');
+      .join('\n');
     const blob = new Blob([cabecalho + linhas], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -415,16 +428,48 @@ export default function PainelPrefeitura() {
                 <h3>Observatório territorial por bairro</h3>
                 <p className="muted">Tamanho indica volume de atividade; cor indica taxa de absorção (aceitos ÷ publicados)</p>
               </div>
-              <div className="legenda-grafico">
-                <span>
-                  <i className="legenda-cor" style={{ background: '#1b8a4b' }} /> Alta absorção (≥75%)
-                </span>
-                <span>
-                  <i className="legenda-cor" style={{ background: '#d97706' }} /> Moderada (45–74%)
-                </span>
-                <span>
-                  <i className="legenda-cor" style={{ background: '#e41e2b' }} /> Gap de oferta (&lt;45%)
-                </span>
+              <div className="mapa-servico__controles">
+                <div className="legenda-grafico">
+                  <span>
+                    <i className="legenda-cor" style={{ background: '#1b8a4b' }} /> Alta absorção (≥75%)
+                  </span>
+                  <span>
+                    <i className="legenda-cor" style={{ background: '#d97706' }} /> Moderada (45–74%)
+                  </span>
+                  <span>
+                    <i className="legenda-cor" style={{ background: '#e41e2b' }} /> Gap de oferta (&lt;45%)
+                  </span>
+                </div>
+
+                <div className="camada-seletor" role="group" aria-label="Camada do mapa territorial">
+                  <button
+                    type="button"
+                    className={`camada-seletor__btn ${camadaMapa === 'mapa' ? 'is-ativa' : ''}`}
+                    onClick={() => setCamadaMapa('mapa')}
+                  >
+                    Mapa
+                  </button>
+                  <button
+                    type="button"
+                    className={`camada-seletor__btn ${camadaMapa === 'satelite' ? 'is-ativa' : ''}`}
+                    onClick={() => setCamadaMapa('satelite')}
+                  >
+                    Satélite
+                  </button>
+                </div>
+
+                {bolhasBairros.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn--secundario btn--pequeno"
+                    onClick={() => {
+                      setBairroFoco(null);
+                      setResetSeq((n) => n + 1);
+                    }}
+                  >
+                    Ver todos
+                  </button>
+                )}
               </div>
             </div>
 
@@ -444,11 +489,22 @@ export default function PainelPrefeitura() {
                     scrollWheelZoom={false}
                     className="mapa-leaflet"
                   >
-                    <EnquadrarMapaBolhas pontos={bolhasBairros} />
-                    <TileLayer
-                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    <EnquadrarMapaBolhas
+                      pontos={bolhasBairros}
+                      bolhaFoco={bolhaSelecionada}
+                      resetSeq={resetSeq}
                     />
+                    {camadaMapa === 'satelite' ? (
+                      <TileLayer
+                        attribution="Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics"
+                        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                      />
+                    ) : (
+                      <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+                    )}
                     {bolhasBairros.map((b) => {
                       const ativa = normalizarBairro(b.bairro) === normalizarBairro(bairroFoco);
                       return (
@@ -491,7 +547,10 @@ export default function PainelPrefeitura() {
                     <button
                       type="button"
                       className="btn btn--secundario btn--pequeno"
-                      onClick={() => setBairroFoco(null)}
+                      onClick={() => {
+                        setBairroFoco(null);
+                        setResetSeq((n) => n + 1);
+                      }}
                     >
                       Limpar foco
                     </button>
@@ -507,7 +566,7 @@ export default function PainelPrefeitura() {
             <div className="pagina__cabeca">
               <div>
                 <h3>Serviços por bairro</h3>
-                <p className="muted">Distribuição de atendimentos realizados por região</p>
+                <p className="muted">Clique em um bairro para centralizar no mapa territorial</p>
               </div>
               <label className="campo campo--inline">
                 Ordenar
@@ -530,8 +589,21 @@ export default function PainelPrefeitura() {
               <div className="grafico-barras" role="list">
                 {bairrosOrdenados.map((b) => {
                   const largura = Math.max(4, Math.round((b.total / maiorBairro) * 100));
+                  const ativo = normalizarBairro(b.bairro) === normalizarBairro(bairroFoco);
                   return (
-                    <div key={b.bairro} className="barra-linha" role="listitem">
+                    <div
+                      key={b.bairro}
+                      className={`barra-linha barra-linha--clicavel ${ativo ? 'barra-linha--ativa' : ''}`}
+                      role="listitem"
+                      tabIndex={0}
+                      onClick={() => setBairroFoco(ativo ? null : b.bairro)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setBairroFoco(ativo ? null : b.bairro);
+                        }
+                      }}
+                    >
                       <span className="barra-linha__rotulo">{b.bairro}</span>
                       <div className="barra-linha__trilho">
                         <div className="barra-linha__valor" style={{ width: `${largura}%` }} />

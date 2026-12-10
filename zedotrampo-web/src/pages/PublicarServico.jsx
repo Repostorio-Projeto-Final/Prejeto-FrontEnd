@@ -5,7 +5,19 @@ import 'leaflet/dist/leaflet.css';
 import { MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { coordValida, distanciaHaversineKm } from '../components/geoRotas';
+import { coordValida } from '../components/geoRotas';
+import { lerConfiguracoes } from '../components/configuracoes';
+import {
+  autocompleteEnderecos,
+  consultarCep,
+  encontrarBairroMaisProximo,
+  encontrarBairroPorNome,
+  formatarCep,
+  geocodificarEmCascata,
+  geocodificarReverso,
+  montarEnderecoCompleto,
+  normalizarTexto,
+} from '../components/geocodificacao';
 
 const INICIAL = {
   titulo: '',
@@ -28,307 +40,25 @@ const CENTRO_RIO = { latitude: -22.9068, longitude: -43.1729 };
 
 const iconeLocalServico = L.divIcon({
   className: 'pino-leaflet-wrapper',
-  html: `
-    <span style="
-      display:block;
-      width:22px;
-      height:22px;
-      border-radius:50%;
-      background:#e41e2b;
-      border:3px solid #ffffff;
-      box-shadow:0 2px 10px rgba(0,0,0,0.4);
-      cursor:grab;
-    "></span>
-  `,
+  html: '<span class="mapa-servico__pino-destino mapa-servico__pino-destino--arrastavel"></span>',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
 });
 
-function normalizarTexto(texto) {
-  return String(texto || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-}
-
-function formatarCep(valor) {
-  const digitos = String(valor || '').replace(/\D/g, '').slice(0, 8);
-  if (digitos.length <= 5) return digitos;
-  return `${digitos.slice(0, 5)}-${digitos.slice(5)}`;
-}
-
-function expandirLogradouro(rua) {
-  return String(rua || '')
-    .trim()
-    .replace(/^r\.\s*/i, 'Rua ')
-    .replace(/^av\.\s*/i, 'Avenida ')
-    .replace(/^est\.\s*/i, 'Estrada ')
-    .replace(/^estr\.\s*/i, 'Estrada ')
-    .replace(/^tv\.\s*/i, 'Travessa ')
-    .replace(/^trav\.\s*/i, 'Travessa ')
-    .replace(/^pc\.\s*/i, 'Praça ')
-    .replace(/^pç\.\s*/i, 'Praça ')
-    .replace(/^al\.\s*/i, 'Alameda ')
-    .replace(/^rod\.\s*/i, 'Rodovia ');
-}
-
-function encontrarBairroPorNome(nomeBairro, listaBairros) {
-  const alvo = normalizarTexto(nomeBairro);
-  if (!alvo || !listaBairros.length) return null;
-
-  const exato = listaBairros.find((b) => normalizarTexto(b.nome) === alvo);
-  if (exato) return exato;
-
-  return (
-    listaBairros.find((b) => {
-      const nb = normalizarTexto(b.nome);
-      return nb.includes(alvo) || alvo.includes(nb);
-    }) || null
-  );
-}
-
-// Quando o bairro real do CEP (ex.: Gamboa) não existe na tabela fixa de bairros,
-// encontra automaticamente o bairro cadastrado mais próximo pela coordenada (ex.: Centro).
-function encontrarBairroMaisProximo(lat, lng, listaBairros) {
-  if (!coordValida(lat, lng) || !listaBairros.length) return null;
-
-  let melhor = null;
-  let menorDist = Infinity;
-
-  for (const b of listaBairros) {
-    if (!coordValida(b.latitude, b.longitude)) continue;
-    const dist = distanciaHaversineKm(lat, lng, b.latitude, b.longitude);
-    if (dist < menorDist) {
-      menorDist = dist;
-      melhor = b;
-    }
-  }
-  return melhor;
-}
-
-function montarEnderecoCompleto(form, nomeBairroCadastrado) {
-  const rua = form.rua.trim();
-  const numero = form.numero.trim();
-  const complemento = form.complemento.trim();
-  const cep = formatarCep(form.cep);
-  const bairroTexto = form.bairroReal.trim() || nomeBairroCadastrado || '';
-
-  const partes = [];
-  if (rua) {
-    partes.push(numero ? `${rua}, ${numero}` : rua);
-  }
-  if (complemento) {
-    partes.push(complemento);
-  }
-  if (bairroTexto) {
-    partes.push(bairroTexto);
-  }
-  if (cep.length === 9) {
-    partes.push(`CEP ${cep}`);
-  }
-
-  return partes.join(' - ').slice(0, 255);
-}
-
-function extrairCoordValida(lat, lng) {
-  if (!coordValida(lat, lng)) return null;
-  return { latitude: Number(Number(lat).toFixed(6)), longitude: Number(Number(lng).toFixed(6)) };
-}
-
-async function consultarCep(cepDigitos) {
-  // 1) BrasilAPI v2 (retorna logradouro, bairro, cidade, UF e muitas vezes lat/lng do CEP)
-  try {
-    const resp = await fetch(`https://brasilapi.com.br/api/cep/v2/${cepDigitos}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (resp.ok) {
-      const dados = await resp.json();
-      const coord = extrairCoordValida(
-        dados?.location?.coordinates?.latitude,
-        dados?.location?.coordinates?.longitude
-      );
-      return {
-        rua: dados.street || '',
-        bairro: dados.neighborhood || '',
-        cidade: dados.city || 'Rio de Janeiro',
-        uf: dados.state || 'RJ',
-        coordCep: coord,
-      };
-    }
-  } catch {
-    /* tenta ViaCEP */
-  }
-
-  // 2) Fallback: ViaCEP (base oficial dos Correios)
-  const respVia = await fetch(`https://viacep.com.br/ws/${cepDigitos}/json/`, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!respVia.ok) {
-    throw new Error('Não foi possível consultar o CEP agora.');
-  }
-  const dadosVia = await respVia.json();
-  if (dadosVia?.erro) {
-    throw new Error('CEP não encontrado. Confira os números digitados.');
-  }
-  return {
-    rua: dadosVia.logradouro || '',
-    bairro: dadosVia.bairro || '',
-    cidade: dadosVia.localidade || 'Rio de Janeiro',
-    uf: dadosVia.uf || 'RJ',
-    coordCep: null,
-  };
-}
-
-async function buscarNominatim(params) {
-  const qs = new URLSearchParams({
-    format: 'jsonv2',
-    addressdetails: '1',
-    countrycodes: 'br',
-    limit: '5',
-    ...params,
-  });
-  const resp = await fetch(`https://nominatim.openstreetmap.org/search?${qs.toString()}`, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!resp.ok) return [];
-  const lista = await resp.json();
-  if (!Array.isArray(lista)) return [];
-  return lista
-    .map((item) => {
-      const coord = extrairCoordValida(item.lat, item.lon);
-      if (!coord) return null;
-      return {
-        ...coord,
-        rotulo: item.display_name,
-        origem: 'OpenStreetMap',
-      };
-    })
-    .filter(Boolean);
-}
-
-async function buscarPhoton(texto, bias) {
-  const qs = new URLSearchParams({
-    q: texto,
-    limit: '5',
-  });
-  if (bias?.latitude && bias?.longitude) {
-    qs.set('lat', String(bias.latitude));
-    qs.set('lon', String(bias.longitude));
-  }
-  const resp = await fetch(`https://photon.komoot.io/api/?${qs.toString()}`, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!resp.ok) return [];
-  const dados = await resp.json();
-  const features = Array.isArray(dados?.features) ? dados.features : [];
-  return features
-    .filter((f) => !f.properties?.countrycode || f.properties.countrycode.toUpperCase() === 'BR')
-    .map((f) => {
-      const [lng, lat] = f.geometry?.coordinates || [];
-      const coord = extrairCoordValida(lat, lng);
-      if (!coord) return null;
-      const p = f.properties || {};
-      const partes = [
-        [p.street || p.name, p.housenumber].filter(Boolean).join(', '),
-        p.district || p.locality,
-        p.city,
-        p.state,
-        p.postcode,
-      ].filter(Boolean);
-      return {
-        ...coord,
-        rotulo: partes.join(' - ') || 'Local encontrado',
-        origem: 'Photon',
-      };
-    })
-    .filter(Boolean);
-}
-
-async function geocodificarEmCascata({ rua, numero, bairro, cidade, uf, cep, coordCep, bias }) {
-  const ruaLimpa = expandirLogradouro(rua);
-  const numeroLimpo = String(numero || '').trim();
-  const cidadeSegura = cidade || 'Rio de Janeiro';
-  const ufSegura = uf || 'RJ';
-  const cepDigitos = String(cep || '').replace(/\D/g, '');
-
-  // Tentativa 1: Nominatim estruturado (rua + número + cidade + UF)
-  if (ruaLimpa) {
-    const streetParam = numeroLimpo ? `${numeroLimpo} ${ruaLimpa}` : ruaLimpa;
-    const r1 = await buscarNominatim({
-      street: streetParam,
-      city: cidadeSegura,
-      state: ufSegura,
-    });
-    if (r1.length) {
-      return { resultados: r1, precisao: numeroLimpo ? 'exata' : 'rua' };
-    }
-  }
-
-  // Tentativa 2: Nominatim livre (rua, número, bairro, cidade, UF)
-  if (ruaLimpa) {
-    const qCompleta = [ruaLimpa, numeroLimpo, bairro, cidadeSegura, ufSegura, 'Brasil']
-      .filter(Boolean)
-      .join(', ');
-    const r2 = await buscarNominatim({ q: qCompleta });
-    if (r2.length) {
-      return { resultados: r2, precisao: numeroLimpo ? 'exata' : 'rua' };
-    }
-  }
-
-  // Tentativa 3: Photon
-  const qPhoton = [ruaLimpa, numeroLimpo, bairro, cidadeSegura, ufSegura]
-    .filter(Boolean)
-    .join(', ');
-  if (qPhoton) {
-    const r3 = await buscarPhoton(qPhoton, bias);
-    if (r3.length) {
-      return { resultados: r3, precisao: numeroLimpo ? 'exata' : 'rua' };
-    }
-  }
-
-  // Tentativa 4: Nominatim apenas com a rua
-  if (ruaLimpa && numeroLimpo) {
-    const r4 = await buscarNominatim({
-      street: ruaLimpa,
-      city: cidadeSegura,
-      state: ufSegura,
-    });
-    if (r4.length) {
-      return { resultados: r4, precisao: 'rua' };
-    }
-  }
-
-  // Tentativa 5: Coordenada do CEP obtida via BrasilAPI v2
-  if (coordCep) {
-    return {
-      resultados: [
-        {
-          ...coordCep,
-          rotulo: `CEP ${formatarCep(cepDigitos)}${ruaLimpa ? ` - ${ruaLimpa}` : ''}`,
-          origem: 'CEP',
-        },
-      ],
-      precisao: 'cep',
-    };
-  }
-
-  // Tentativa 6: Busca direta pelo CEP no Nominatim
-  if (cepDigitos.length === 8) {
-    const r6 = await buscarNominatim({ postalcode: formatarCep(cepDigitos), country: 'Brazil' });
-    if (r6.length) {
-      return { resultados: r6, precisao: 'cep' };
-    }
-  }
-
-  return { resultados: [], precisao: 'nenhuma' };
-}
-
-function MoverMapa({ lat, lng, zoom }) {
+function ControladorMapaPublicar({ lat, lng, zoom }) {
   const map = useMap();
+
   useEffect(() => {
-    map.setView([lat, lng], zoom, { animate: true });
+    const id = setTimeout(() => map.invalidateSize(), 120);
+    return () => clearTimeout(id);
+  }, [map]);
+
+  useEffect(() => {
+    if (coordValida(lat, lng)) {
+      map.setView([lat, lng], zoom, { animate: true });
+    }
   }, [map, lat, lng, zoom]);
+
   return null;
 }
 
@@ -339,105 +69,6 @@ function CliqueNoMapa({ onMarcar }) {
     },
   });
   return null;
-}
-
-async function autocompleteEnderecos(consulta, bias) {
-  const limpo = String(consulta || '').trim();
-  if (limpo.length < 3) return [];
-
-  const resultados = [];
-  const textoBusca = limpo.toLowerCase().includes('rio de janeiro')
-    ? limpo
-    : `${limpo}, Rio de Janeiro, RJ, Brasil`;
-
-  try {
-    const qs = new URLSearchParams({
-      q: textoBusca,
-      limit: '5',
-      lang: 'pt',
-    });
-    if (bias?.latitude && bias?.longitude) {
-      qs.set('lat', String(bias.latitude));
-      qs.set('lon', String(bias.longitude));
-    }
-    const resp = await fetch(`https://photon.komoot.io/api/?${qs.toString()}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (resp.ok) {
-      const dados = await resp.json();
-      const features = Array.isArray(dados?.features) ? dados.features : [];
-      for (const f of features) {
-        if (f.properties?.countrycode && f.properties.countrycode.toUpperCase() !== 'BR') continue;
-        const [lng, lat] = f.geometry?.coordinates || [];
-        const coord = extrairCoordValida(lat, lng);
-        if (!coord) continue;
-        const p = f.properties || {};
-        const ruaSug = p.street || p.name || limpo;
-        const bairroSug = p.district || p.suburb || p.neighbourhood || p.locality || '';
-        const cepSug = p.postcode ? formatarCep(p.postcode) : '';
-        const linhaPrincipal = [ruaSug, p.housenumber].filter(Boolean).join(', ');
-        const linhaSecundaria = [bairroSug, p.city || 'Rio de Janeiro', cepSug].filter(Boolean).join(' · ');
-        resultados.push({
-          ...coord,
-          rua: ruaSug,
-          bairro: bairroSug,
-          cep: cepSug,
-          cidade: p.city || 'Rio de Janeiro',
-          uf: 'RJ',
-          titulo: linhaPrincipal || 'Endereço encontrado',
-          subtitulo: linhaSecundaria || 'Rio de Janeiro · RJ',
-          rotulo: [linhaPrincipal, linhaSecundaria].filter(Boolean).join(' — '),
-        });
-      }
-    }
-  } catch {
-    /* tenta Nominatim abaixo */
-  }
-
-  if (resultados.length >= 2) return resultados.slice(0, 5);
-
-  try {
-    const qsNom = new URLSearchParams({
-      format: 'jsonv2',
-      addressdetails: '1',
-      countrycodes: 'br',
-      limit: '5',
-      q: textoBusca,
-    });
-    const respNom = await fetch(`https://nominatim.openstreetmap.org/search?${qsNom.toString()}`, {
-      headers: { Accept: 'application/json' },
-    });
-    if (respNom.ok) {
-      const lista = await respNom.json();
-      if (Array.isArray(lista)) {
-        for (const item of lista) {
-          const coord = extrairCoordValida(item.lat, item.lon);
-          if (!coord) continue;
-          const a = item.address || {};
-          const ruaSug = a.road || a.pedestrian || a.suburb || item.display_name?.split(',')[0] || limpo;
-          const bairroSug = a.suburb || a.neighbourhood || a.city_district || '';
-          const cepSug = a.postcode ? formatarCep(a.postcode) : '';
-          const linhaPrincipal = [ruaSug, a.house_number].filter(Boolean).join(', ');
-          const linhaSecundaria = [bairroSug, a.city || a.town || 'Rio de Janeiro', cepSug].filter(Boolean).join(' · ');
-          resultados.push({
-            ...coord,
-            rua: ruaSug,
-            bairro: bairroSug,
-            cep: cepSug,
-            cidade: a.city || a.town || 'Rio de Janeiro',
-            uf: 'RJ',
-            titulo: linhaPrincipal || 'Endereço encontrado',
-            subtitulo: linhaSecundaria || 'Rio de Janeiro · RJ',
-            rotulo: [linhaPrincipal, linhaSecundaria].filter(Boolean).join(' — '),
-          });
-        }
-      }
-    }
-  } catch {
-    /* ignora falha transitória */
-  }
-
-  return resultados.slice(0, 5);
 }
 
 export default function PublicarServico() {
@@ -455,7 +86,7 @@ export default function PublicarServico() {
   const [sugestoesRua, setSugestoesRua] = useState([]);
   const [buscandoSugestoesRua, setBuscandoSugestoesRua] = useState(false);
   const [suprimirAutocomplete, setSuprimirAutocomplete] = useState(false);
-  const [camadaMapa, setCamadaMapa] = useState('mapa'); // 'mapa' | 'satelite'
+  const [camadaMapa, setCamadaMapa] = useState(() => lerConfiguracoes().camadaMapaPadrao || 'mapa');
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [buscandoEndereco, setBuscandoEndereco] = useState(false);
   const [avisoMapa, setAvisoMapa] = useState('');
@@ -476,8 +107,11 @@ export default function PublicarServico() {
         if (usuario?.bairroId) {
           const bairroInicial = listaBairros.find((b) => b.id === Number(usuario.bairroId));
           setForm((prev) => ({ ...prev, bairroId: String(usuario.bairroId) }));
-          if (bairroInicial) {
-            setPonto({ latitude: bairroInicial.latitude, longitude: bairroInicial.longitude });
+          if (bairroInicial && coordValida(bairroInicial.latitude, bairroInicial.longitude)) {
+            setPonto({
+              latitude: Number(bairroInicial.latitude),
+              longitude: Number(bairroInicial.longitude),
+            });
           }
         }
       })
@@ -498,6 +132,24 @@ export default function PublicarServico() {
     [bairros, form.bairroId]
   );
 
+  const centroMapa = useMemo(() => {
+    if (coordValida(ponto?.latitude, ponto?.longitude)) {
+      return { latitude: Number(ponto.latitude), longitude: Number(ponto.longitude) };
+    }
+    if (coordValida(bairroSelecionado?.latitude, bairroSelecionado?.longitude)) {
+      return {
+        latitude: Number(bairroSelecionado.latitude),
+        longitude: Number(bairroSelecionado.longitude),
+      };
+    }
+    return CENTRO_RIO;
+  }, [
+    ponto?.latitude,
+    ponto?.longitude,
+    bairroSelecionado?.latitude,
+    bairroSelecionado?.longitude,
+  ]);
+
   useEffect(() => {
     if (suprimirAutocomplete) {
       setSuprimirAutocomplete(false);
@@ -513,7 +165,7 @@ export default function PublicarServico() {
     const controller = new AbortController();
     setBuscandoSugestoesRua(true);
     const timer = setTimeout(() => {
-      autocompleteEnderecos(termo, centroMapa)
+      autocompleteEnderecos(termo, centroMapa, controller.signal)
         .then((lista) => {
           if (!controller.signal.aborted) setSugestoesRua(lista);
         })
@@ -526,7 +178,7 @@ export default function PublicarServico() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [form.rua, suprimirAutocomplete, centroMapa?.latitude, centroMapa?.longitude]);
+  }, [form.rua, suprimirAutocomplete, centroMapa.latitude, centroMapa.longitude]);
 
   function selecionarSugestaoRua(item) {
     setSuprimirAutocomplete(true);
@@ -555,14 +207,11 @@ export default function PublicarServico() {
     setAvisoMapa('Endereço selecionado! Ajuste o número ou arraste o pino se precisar.');
   }
 
-  const centroMapa = ponto || bairroSelecionado || CENTRO_RIO;
-
   const campo = (nome) => ({
     value: form[nome],
     onChange: (e) => setForm((prev) => ({ ...prev, [nome]: e.target.value })),
   });
 
-  // Garante que o bairroId sempre acompanhe o ponto real no mapa quando o bairro do CEP não está na tabela fixa
   function sincronizarBairroPorPonto(lat, lng, nomeBairroReal = '') {
     const porNome = nomeBairroReal ? encontrarBairroPorNome(nomeBairroReal, bairros) : null;
     if (porNome) {
@@ -591,16 +240,45 @@ export default function PublicarServico() {
     const novoId = e.target.value;
     setForm((prev) => ({ ...prev, bairroId: novoId, bairroReal: '' }));
     const bairro = bairros.find((b) => b.id === Number(novoId));
-    if (bairro && !pontoExato) {
-      setPonto({ latitude: bairro.latitude, longitude: bairro.longitude });
+    if (bairro && !pontoExato && coordValida(bairro.latitude, bairro.longitude)) {
+      setPonto({ latitude: Number(bairro.latitude), longitude: Number(bairro.longitude) });
       setZoomMapa(14);
       setAvisoMapa('');
     }
   }
 
-  function marcarNoMapa(lat, lng, mensagem = 'Ponto ajustado manualmente no mapa.') {
-    const latFix = Number(lat.toFixed(6));
-    const lngFix = Number(lng.toFixed(6));
+  async function preencherEnderecoPorCoordenada(lat, lng, sobrescreverCampos = false) {
+    setBuscandoEndereco(true);
+    try {
+      const rev = await geocodificarReverso(lat, lng);
+      if (!rev) return false;
+
+      const bairroEncontrado =
+        encontrarBairroPorNome(rev.bairro, bairros) ||
+        encontrarBairroMaisProximo(lat, lng, bairros);
+
+      setSuprimirAutocomplete(true);
+      setForm((prev) => ({
+        ...prev,
+        cep: sobrescreverCampos ? rev.cep || prev.cep : prev.cep || rev.cep,
+        rua: sobrescreverCampos ? rev.rua || prev.rua : prev.rua || rev.rua,
+        numero: sobrescreverCampos ? rev.numero || prev.numero : prev.numero || rev.numero,
+        cidade: rev.cidade || prev.cidade,
+        bairroId: bairroEncontrado ? String(bairroEncontrado.id) : prev.bairroId,
+        bairroReal: rev.bairro || prev.bairroReal,
+      }));
+      return Boolean(rev.rua || rev.cep);
+    } catch {
+      return false;
+    } finally {
+      setBuscandoEndereco(false);
+    }
+  }
+
+  async function marcarNoMapa(lat, lng, mensagem = 'Ponto ajustado manualmente no mapa.') {
+    if (!coordValida(lat, lng)) return;
+    const latFix = Number(Number(lat).toFixed(6));
+    const lngFix = Number(Number(lng).toFixed(6));
     setPonto({ latitude: latFix, longitude: lngFix });
     setPontoExato(true);
     setZoomMapa((z) => (z < 16 ? 16 : z));
@@ -611,6 +289,15 @@ export default function PublicarServico() {
       lngFix,
       form.bairroReal
     );
+
+    if (!form.rua.trim()) {
+      setAvisoMapa(`${mensagem} Buscando endereço do ponto marcado...`);
+      const preencheu = await preencherEnderecoPorCoordenada(latFix, lngFix, false);
+      if (preencheu) {
+        setAvisoMapa('Ponto marcado e endereço preenchido automaticamente! Confira o número.');
+        return;
+      }
+    }
 
     if (foiAproximado && bairroVinculado && form.bairroReal) {
       setAvisoMapa(
@@ -728,6 +415,7 @@ export default function PublicarServico() {
       const novoBairroId = bairroAlvo ? String(bairroAlvo.id) : form.bairroId;
 
       setCoordCep(info.coordCep);
+      setSuprimirAutocomplete(true);
       setForm((prev) => ({
         ...prev,
         cep: formatado,
@@ -738,7 +426,6 @@ export default function PublicarServico() {
         bairroReal: info.bairro || '',
       }));
 
-      // Já posiciona no mapa imediatamente e vincula ao bairro mais próximo por coordenada se necessário
       await localizarNoMapa({
         ...form,
         cep: formatado,
@@ -781,34 +468,10 @@ export default function PublicarServico() {
         setSugestoes([]);
         setAvisoMapa('Localização atual marcada! Preenchendo endereço...');
 
-        try {
-          const resp = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`,
-            { headers: { Accept: 'application/json' } }
-          );
-          if (resp.ok) {
-            const dados = await resp.json();
-            const a = dados?.address || {};
-            const bairroTexto = a.suburb || a.neighbourhood || a.city_district || '';
-            const bairroEncontrado =
-              encontrarBairroPorNome(bairroTexto, bairros) ||
-              encontrarBairroMaisProximo(lat, lng, bairros);
-
-            setForm((prev) => ({
-              ...prev,
-              cep: a.postcode ? formatarCep(a.postcode) : prev.cep,
-              rua: a.road || prev.rua,
-              numero: a.house_number || prev.numero,
-              cidade: a.city || a.town || prev.cidade,
-              bairroId: bairroEncontrado ? String(bairroEncontrado.id) : prev.bairroId,
-              bairroReal: bairroTexto || prev.bairroReal,
-            }));
-            setAvisoMapa('Localização atual e endereço preenchidos! Confira o número se necessário.');
-          } else {
-            sincronizarBairroPorPonto(lat, lng);
-            setAvisoMapa('Localização atual marcada no mapa.');
-          }
-        } catch {
+        const preencheu = await preencherEnderecoPorCoordenada(lat, lng, true);
+        if (preencheu) {
+          setAvisoMapa('Localização atual e endereço preenchidos! Confira o número se necessário.');
+        } else {
           sincronizarBairroPorPonto(lat, lng);
           setAvisoMapa('Localização atual marcada no mapa.');
         }
@@ -844,7 +507,6 @@ export default function PublicarServico() {
       let pontoFinal = ponto;
       let bairroIdFinal = Number(form.bairroId);
 
-      // Se a empresa digitou rua/CEP mas ainda não cravou o ponto exato, localiza antes de publicar
       if (!pontoExato && (form.rua.trim() || form.cep.replace(/\D/g, '').length === 8)) {
         const encontrado = await localizarNoMapa();
         if (encontrado) {
@@ -852,10 +514,10 @@ export default function PublicarServico() {
         }
       }
 
-      // Garante coerência final do bairroId caso o ponto tenha sido cravado longe do bairro inicial
-      if (pontoFinal && form.bairroReal) {
+      if (coordValida(pontoFinal?.latitude, pontoFinal?.longitude) && form.bairroReal) {
         const porNome = encontrarBairroPorNome(form.bairroReal, bairros);
-        const maisProximo = porNome || encontrarBairroMaisProximo(pontoFinal.latitude, pontoFinal.longitude, bairros);
+        const maisProximo =
+          porNome || encontrarBairroMaisProximo(pontoFinal.latitude, pontoFinal.longitude, bairros);
         if (maisProximo) bairroIdFinal = maisProximo.id;
       }
 
@@ -868,8 +530,8 @@ export default function PublicarServico() {
         categoriaId: Number(form.categoriaId),
         bairroId: bairroIdFinal,
         endereco: enderecoMontado || null,
-        latitude: pontoFinal?.latitude ?? null,
-        longitude: pontoFinal?.longitude ?? null,
+        latitude: coordValida(pontoFinal?.latitude, pontoFinal?.longitude) ? pontoFinal.latitude : null,
+        longitude: coordValida(pontoFinal?.latitude, pontoFinal?.longitude) ? pontoFinal.longitude : null,
         valor: valorNum,
         inicioEm: form.inicioEm.length === 16 ? `${form.inicioEm}:00` : form.inicioEm,
         duracaoEstimadaMin: duracaoNum,
@@ -1083,8 +745,25 @@ export default function PublicarServico() {
                 className="btn btn--secundario btn--pequeno"
                 onClick={usarLocalizacaoAtual}
               >
-                Usar minha localização atual (GPS)
+                Usar minha localização (GPS)
               </button>
+              {pontoExato && coordValida(ponto?.latitude, ponto?.longitude) && (
+                <button
+                  type="button"
+                  className="btn btn--secundario btn--pequeno"
+                  disabled={buscandoEndereco}
+                  onClick={async () => {
+                    const ok = await preencherEnderecoPorCoordenada(ponto.latitude, ponto.longitude, true);
+                    setAvisoMapa(
+                      ok
+                        ? 'Endereço atualizado a partir do pino no mapa!'
+                        : 'Não foi possível obter a rua exata nesse ponto.'
+                    );
+                  }}
+                >
+                  Preencher endereço pelo pino
+                </button>
+              )}
             </div>
 
             <div className="camada-seletor" role="group" aria-label="Estilo de camada do mapa">
@@ -1106,17 +785,7 @@ export default function PublicarServico() {
           </div>
 
           {sugestoes.length > 1 && (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-                marginBottom: '10px',
-                padding: '10px',
-                borderRadius: '8px',
-                background: '#f4f4f5',
-              }}
-            >
+            <div className="mapa-publicar__sugestoes">
               <span className="muted pequeno">
                 Encontramos mais de uma opção — clique na correta se precisar ajustar:
               </span>
@@ -1124,8 +793,7 @@ export default function PublicarServico() {
                 <button
                   key={`${item.latitude}-${item.longitude}-${idx}`}
                   type="button"
-                  className="btn btn--secundario btn--pequeno"
-                  style={{ textAlign: 'left', justifyContent: 'flex-start' }}
+                  className="btn btn--secundario btn--pequeno mapa-publicar__sugestao-btn"
                   onClick={() => {
                     setPonto({ latitude: item.latitude, longitude: item.longitude });
                     setPontoExato(true);
@@ -1141,26 +809,22 @@ export default function PublicarServico() {
             </div>
           )}
 
-          <div
-            style={{
-              height: '280px',
-              width: '100%',
-              borderRadius: '10px',
-              overflow: 'hidden',
-              border: '1px solid #d4d4d8',
-            }}
-          >
+          <div className="mapa-publicar__quadro">
             <MapContainer
               center={[centroMapa.latitude, centroMapa.longitude]}
               zoom={zoomMapa}
               scrollWheelZoom={false}
-              style={{ height: '100%', width: '100%' }}
+              className="mapa-leaflet"
             >
-              <MoverMapa lat={centroMapa.latitude} lng={centroMapa.longitude} zoom={zoomMapa} />
+              <ControladorMapaPublicar
+                lat={centroMapa.latitude}
+                lng={centroMapa.longitude}
+                zoom={zoomMapa}
+              />
               <CliqueNoMapa onMarcar={(lat, lng) => marcarNoMapa(lat, lng)} />
               {camadaMapa === 'satelite' ? (
                 <TileLayer
-                  attribution='Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics'
+                  attribution="Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics"
                   url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                 />
               ) : (
@@ -1169,9 +833,9 @@ export default function PublicarServico() {
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
               )}
-              {ponto && (
+              {coordValida(ponto?.latitude, ponto?.longitude) && (
                 <Marker
-                  position={[ponto.latitude, ponto.longitude]}
+                  position={[Number(ponto.latitude), Number(ponto.longitude)]}
                   icon={iconeLocalServico}
                   draggable
                   eventHandlers={{

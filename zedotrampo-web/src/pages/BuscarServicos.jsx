@@ -6,6 +6,7 @@ import { EsqueletoLista } from '../components/Esqueleto';
 import { lerBusca, salvarBusca } from '../components/busca';
 import { dataHora, km, moeda } from '../components/formatar';
 import { distanciaHaversineKm, salvarGps } from '../components/geoRotas';
+import { lerConfiguracoes } from '../components/configuracoes';
 
 const RAIOS = [3, 5, 10, 20];
 const INTERVALO_ATUALIZACAO_MS = 15000;
@@ -14,9 +15,10 @@ const DISTANCIA_MINIMA_ATUALIZAR_KM = 0.15; // 150 metros
 export default function BuscarServicos() {
   const navigate = useNavigate();
   const salvo = lerBusca();
+  const cfgSistema = lerConfiguracoes();
   const [bairros, setBairros] = useState([]);
   const [bairroId, setBairroId] = useState(salvo.bairroId || null);
-  const [raio, setRaio] = useState(salvo.raio || 10);
+  const [raio, setRaio] = useState(salvo.raio || cfgSistema.raioPadraoKm || 10);
   const [servicos, setServicos] = useState([]);
   const [estado, setEstado] = useState('carregando');
   const [erro, setErro] = useState('');
@@ -25,8 +27,10 @@ export default function BuscarServicos() {
   const [vistaMobile, setVistaMobile] = useState('lista'); // 'lista' | 'mapa'
 
   // Estado de GPS em tempo real
-  const [modoGps, setModoGps] = useState(() => 'geolocation' in navigator);
-  const [gpsStatus, setGpsStatus] = useState(() => ('geolocation' in navigator ? 'buscando' : 'indisponivel'));
+  const [modoGps, setModoGps] = useState(() => 'geolocation' in navigator && cfgSistema.gpsAutomatico !== false);
+  const [gpsStatus, setGpsStatus] = useState(() =>
+    'geolocation' in navigator && cfgSistema.gpsAutomatico !== false ? 'buscando' : 'indisponivel'
+  );
   const [gpsAviso, setGpsAviso] = useState('');
   const [minhaPosicao, setMinhaPosicao] = useState(null);
   const [centroGps, setCentroGps] = useState(null);
@@ -51,6 +55,7 @@ export default function BuscarServicos() {
 
   // Monitora GPS em tempo real via watchPosition
   useEffect(() => {
+    if (!modoGps) return;
     if (!('geolocation' in navigator)) {
       setGpsStatus('indisponivel');
       setModoGps(false);
@@ -142,14 +147,14 @@ export default function BuscarServicos() {
     carregarServicos(false);
   }, [centro, raio, tentativa, carregarServicos]);
 
-  // Atualização automática em segundo plano a cada 15 segundos
+  // Atualização automática em segundo plano a cada 15 segundos (se habilitada nas configurações)
   useEffect(() => {
-    if (!centro) return;
+    if (!centro || cfgSistema.atualizacaoAutomatica === false) return;
     const id = setInterval(() => {
       carregarServicos(true);
     }, INTERVALO_ATUALIZACAO_MS);
     return () => clearInterval(id);
-  }, [centro, carregarServicos]);
+  }, [centro, carregarServicos, cfgSistema.atualizacaoAutomatica]);
 
   // Rola suavemente até o card correspondente quando um pino é selecionado no mapa (no desktop ou na aba lista)
   useEffect(() => {
