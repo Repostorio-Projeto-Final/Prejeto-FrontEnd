@@ -51,10 +51,10 @@ export default function EmpresaDetalheServico() {
     setProcessando(true);
     try {
       if (acao === 'iniciar') {
-        await api.iniciarServico(servico.id, usuario.usuarioId);
+        await api.iniciarServico(servico.id, usuario.empresaId);
         toast?.mostrarSucesso('Serviço marcado como em andamento.');
       } else {
-        await api.concluirServico(servico.id, usuario.usuarioId);
+        await api.concluirServico(servico.id, usuario.empresaId);
         toast?.mostrarSucesso('Serviço concluído!');
       }
       await carregar();

@@ -57,10 +57,10 @@ export default function EmpresaServicos() {
     setProcessandoId(servico.id);
     try {
       if (acao === 'iniciar') {
-        await api.iniciarServico(servico.id, usuario.usuarioId);
+        await api.iniciarServico(servico.id, usuario.empresaId);
         toast?.mostrarSucesso('Serviço iniciado!');
       } else {
-        await api.concluirServico(servico.id, usuario.usuarioId);
+        await api.concluirServico(servico.id, usuario.empresaId);
         toast?.mostrarSucesso('Serviço concluído com sucesso!');
       }
       await carregar();

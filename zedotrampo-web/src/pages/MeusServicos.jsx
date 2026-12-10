@@ -7,9 +7,11 @@ import StatusSelo from '../components/StatusSelo';
 import ModalCancelar from '../components/ModalCancelar';
 import ModalAvaliar from '../components/ModalAvaliar';
 import ModalDetalhes from '../components/ModalDetalhes';
+import MapaServico from '../components/MapaServico';
 import { EsqueletoCartoes } from '../components/Esqueleto';
 import { jaAvaliou } from '../components/avaliados';
 import { dataHora, moeda } from '../components/formatar';
+import { coordValida } from '../components/geoRotas';
 
 const ABAS = [
   { id: 'TODOS', rotulo: 'Todos', filtro: () => true },
@@ -120,9 +122,23 @@ export default function MeusServicos() {
               <p className="muted">
                 {s.empresa}, {s.bairro}
               </p>
+              {s.endereco && (
+                <p className="muted pequeno">
+                  Local: <strong>{s.endereco}</strong>
+                </p>
+              )}
               <p className="muted">{dataHora(s.inicioEm)}</p>
 
               <div className="meu__acoes">
+                {coordValida(s.latitude, s.longitude) && (
+                  <button
+                    type="button"
+                    className="btn btn--primario btn--pequeno"
+                    onClick={() => setModal({ tipo: 'mapa', servico: s })}
+                  >
+                    Mapa e rota
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn--secundario btn--pequeno"
@@ -154,6 +170,63 @@ export default function MeusServicos() {
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {modal?.tipo === 'mapa' && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mapa e rota do serviço"
+          onClick={fecharModal}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            background: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            className="cartao"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '680px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              padding: '20px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+              <div>
+                <h3 style={{ margin: 0 }}>{modal.servico.titulo}</h3>
+                <p className="muted" style={{ margin: '4px 0 0' }}>
+                  {modal.servico.empresa} · {modal.servico.endereco || modal.servico.bairro}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn--secundario btn--pequeno"
+                onClick={fecharModal}
+              >
+                Fechar
+              </button>
+            </div>
+
+            <MapaServico
+              servico={modal.servico}
+              revelarExato
+              altura="340px"
+              mostrarAcoesExternas
+            />
+          </div>
         </div>
       )}
 

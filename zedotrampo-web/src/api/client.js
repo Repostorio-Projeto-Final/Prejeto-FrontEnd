@@ -48,8 +48,19 @@ export const api = {
   servicosProximos: (lat, lng, raio) =>
     request(`/servicos/proximos?lat=${lat}&lng=${lng}&raio=${raio}`),
   detalheServico: (servicoId) => request(`/servicos/${servicoId}`),
-  aceitarServico: (servicoId, trabalhadorId) =>
-    request(`/servicos/${servicoId}/aceitar`, { method: 'PATCH', body: { trabalhadorId } }),
+  aceitarServico: (servicoId, trabalhadorId, coordenadas = null) =>
+    request(`/servicos/${servicoId}/aceitar`, {
+      method: 'PATCH',
+      body: {
+        trabalhadorId,
+        ...(coordenadas?.latitude != null && coordenadas?.longitude != null
+          ? {
+              latitude: Number(coordenadas.latitude),
+              longitude: Number(coordenadas.longitude),
+            }
+          : {}),
+      },
+    }),
   servicosDoTrabalhador: (trabalhadorId) => request(`/servicos/trabalhador/${trabalhadorId}`),
   cancelarServico: (servicoId, usuarioId, motivo) =>
     request(`/servicos/${servicoId}/cancelar`, {
@@ -60,10 +71,10 @@ export const api = {
   // Serviços (Empresa)
   servicosDaEmpresa: (empresaId) => request(`/servicos/empresa/${empresaId}`),
   publicarServico: (dados) => request('/servicos', { method: 'POST', body: dados }),
-  iniciarServico: (servicoId, usuarioId) =>
-    request(`/servicos/${servicoId}/iniciar`, { method: 'PATCH', body: { usuarioId } }),
-  concluirServico: (servicoId, usuarioId) =>
-    request(`/servicos/${servicoId}/concluir`, { method: 'PATCH', body: { usuarioId } }),
+  iniciarServico: (servicoId, empresaId) =>
+    request(`/servicos/${servicoId}/iniciar`, { method: 'PATCH', body: { empresaId } }),
+  concluirServico: (servicoId, empresaId) =>
+    request(`/servicos/${servicoId}/concluir`, { method: 'PATCH', body: { empresaId } }),
 
   // Avaliações
   avaliar: (dados) => request('/avaliacoes', { method: 'POST', body: dados }),
