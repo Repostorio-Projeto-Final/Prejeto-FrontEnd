@@ -1,0 +1,546 @@
+/* =========================================================================
+   ZÉ DO TRAMPO — Sistema Visual Laranja Consolidado (Jobs-inspired)
+   Preserva integralmente os fluxos, rotas e seletores dos componentes React.
+   ========================================================================= */
+
+body {
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+/* Cabeçalho fixo com efeito glass */
+.topo {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #e8edf3;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  backdrop-filter: blur(12px);
+}
+
+.topo__conteudo {
+  max-width: 1440px;
+  height: 72px;
+  gap: clamp(16px, 2.5vw, 34px);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tinta) !important;
+  font-family: var(--fonte-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.marca::before {
+  content: 'ZT';
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--laranja-vibrante), var(--laranja-escuro));
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  box-shadow: var(--sombra-laranja);
+}
+
+.topo__links {
+  gap: 4px;
+  align-items: center;
+}
+
+.topo__links a {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.topo__links a:hover {
+  color: var(--laranja-escuro);
+  background: var(--laranja-suave);
+}
+
+.topo__links a.ativo {
+  color: var(--laranja-escuro);
+  background: var(--laranja-claro);
+  box-shadow: inset 0 -2px 0 var(--laranja);
+}
+
+.avatar {
+  background: linear-gradient(135deg, var(--laranja-vibrante), var(--laranja-escuro));
+  box-shadow: 0 0 0 3px var(--laranja-suave);
+}
+
+.topo__perfil-resumo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topo__nome {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--tinta);
+}
+
+.topo__papel {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.menu-gatilho {
+  border-radius: 11px;
+  background: var(--branco);
+  border-color: var(--linha);
+}
+
+.menu-gatilho:hover,
+.menu-gatilho[aria-expanded='true'] {
+  background: var(--laranja-claro);
+  border-color: #fdba74;
+  color: var(--laranja-escuro);
+}
+
+/* Containers e títulos */
+.conteudo,
+.app__conteudo,
+.pagina {
+  max-width: 1440px;
+}
+
+.pagina {
+  padding: 28px clamp(16px, 2.5vw, 32px);
+  gap: 22px;
+}
+
+.pagina__cabeca {
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.pagina__cabeca h1,
+.pagina__cabeca h2 {
+  font-family: var(--fonte-display);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--tinta);
+}
+
+.pagina__cabeca p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Cartões, botões e campos */
+.cartao {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra);
+}
+
+.cartao--form {
+  border-radius: 20px;
+}
+
+.btn {
+  border-radius: 11px;
+  padding: 11px 18px;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn--primario {
+  background: linear-gradient(135deg, var(--laranja-vibrante), var(--laranja));
+  border-color: var(--laranja);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(249, 115, 22, 0.22);
+}
+
+.btn--primario:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--laranja), var(--laranja-escuro));
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
+  transform: translateY(-1px);
+}
+
+.btn--secundario {
+  border-color: #e2e8f0;
+  background: var(--branco);
+  color: var(--tinta);
+}
+
+.btn--secundario:hover:not(:disabled) {
+  border-color: var(--laranja-borda);
+  background: var(--laranja-suave);
+  color: var(--laranja-escuro);
+}
+
+input,
+select,
+textarea {
+  border-radius: var(--raio-sm) !important;
+  border-color: #dce3ec !important;
+  background: var(--branco);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--laranja-vibrante) !important;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14) !important;
+  outline: none;
+}
+
+.campo {
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  padding: 11px 13px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Chips e filtros */
+.chips {
+  gap: 8px;
+}
+
+.chip,
+.chips button {
+  border-radius: var(--raio-pill);
+}
+
+.chip--ativo,
+.chips .ativo {
+  background: var(--laranja-claro);
+  color: var(--laranja-escuro);
+  border-color: #fdba74;
+}
+
+/* Resumo da Empresa */
+.empresa-resumo {
+  gap: 14px;
+}
+
+.empresa-resumo__card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--linha);
+  box-shadow: var(--sombra);
+}
+
+.empresa-resumo__rotulo {
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.empresa-resumo__valor {
+  font-family: var(--fonte-display);
+  font-size: 28px;
+}
+
+.empresa-resumo__card--destaque {
+  background: linear-gradient(135deg, var(--grafite), var(--grafite-hover));
+  border-color: transparent;
+}
+
+.empresa-resumo__card--destaque .empresa-resumo__valor {
+  color: var(--laranja-vibrante);
+}
+
+/* Busca de serviços e Radar */
+.busca {
+  gap: 18px;
+}
+
+.busca__cabeca {
+  gap: 16px;
+}
+
+.busca__titulo-linha h2 {
+  font-family: var(--fonte-display);
+  font-size: 28px;
+}
+
+.busca__contador {
+  background: var(--laranja-claro);
+  color: var(--laranja-escuro);
+  border-radius: var(--raio-pill);
+}
+
+.filtros-painel {
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  box-shadow: var(--sombra);
+}
+
+.filtros-painel__segmentado {
+  background: var(--superficie-sutil);
+  border-radius: 12px;
+}
+
+.filtros-painel__seg.is-ativo {
+  background: var(--laranja);
+  color: #ffffff;
+}
+
+.filtros-painel__campo-busca input {
+  background: var(--branco);
+  border-radius: 12px;
+}
+
+.busca__lista {
+  gap: 12px;
+}
+
+.card-servico,
+.servico-card,
+.radar__card {
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--branco);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.card-servico:hover,
+.servico-card:hover {
+  border-color: var(--laranja-borda);
+  box-shadow: 0 10px 24px rgba(249, 115, 22, 0.1);
+  transform: translateY(-2px);
+}
+
+.radar {
+  border-radius: var(--raio-lg);
+  border: 1px solid var(--linha);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+/* Perfil e Publicação */
+.perfil {
+  max-width: 980px;
+  gap: 20px;
+}
+
+.perfil__cabeca {
+  background: linear-gradient(135deg, var(--laranja-suave), var(--branco) 58%);
+  padding: 24px;
+  border: 1px solid var(--laranja-borda);
+  border-radius: 20px;
+}
+
+.perfil__identidade h2 {
+  font-family: var(--fonte-display);
+  font-size: 26px;
+}
+
+.perfil__papel {
+  background: var(--laranja-claro);
+  color: #c2410c;
+  border-color: var(--laranja-borda);
+}
+
+.perfil .dados input,
+.perfil .dados select {
+  border-radius: var(--raio-sm);
+}
+
+.perfil__acoes-edicao .btn {
+  min-width: 112px;
+}
+
+.publicar__secao {
+  padding: 20px 0;
+}
+
+.publicar__secao h3 {
+  font-family: var(--fonte-display);
+  font-size: 18px;
+}
+
+.publicar__secao:first-of-type {
+  padding-top: 0;
+}
+
+/* Painel Prefeitura */
+.prefeitura {
+  gap: 20px;
+}
+
+.prefeitura__menu {
+  background: linear-gradient(180deg, var(--grafite), var(--grafite-hover));
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-md);
+  padding: 22px 14px;
+}
+
+.prefeitura__item--ativo {
+  background: linear-gradient(135deg, var(--laranja-vibrante), var(--laranja));
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.24);
+}
+
+.prefeitura__conteudo {
+  gap: 18px;
+}
+
+.painel-bloco {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-lg);
+  padding: 22px;
+  box-shadow: var(--sombra);
+}
+
+.grade-metricas {
+  gap: 14px;
+}
+
+.metrica {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--sombra);
+}
+
+.metrica__valor {
+  font-family: var(--fonte-display);
+  color: var(--laranja-escuro);
+  font-size: 30px;
+}
+
+.barra-linha--ativa {
+  background: var(--laranja-claro);
+}
+
+.barra-linha__valor {
+  background: var(--laranja);
+}
+
+.barra-linha__valor--oferta {
+  background: var(--laranja-vibrante);
+}
+
+.barra-linha__valor--demanda {
+  background: var(--verde);
+}
+
+/* Modais, alertas e badges */
+.modal,
+.modal__conteudo {
+  border-radius: 20px;
+}
+
+.alerta {
+  border-radius: 12px;
+}
+
+.status-selo {
+  border-radius: var(--raio-pill);
+  font-weight: 800;
+}
+
+.esqueleto {
+  border-radius: 12px;
+}
+
+/* Responsividade consolidada */
+@media (max-width: 960px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .auth__marca {
+    padding: 30px 24px;
+  }
+  .auth__marca-conteudo {
+    max-width: 720px;
+  }
+  .auth__marca h1 {
+    font-size: clamp(32px, 7vw, 44px);
+  }
+  .auth__lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .auth__lista li {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .auth__form {
+    padding: 24px 16px 38px;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth__lista {
+    grid-template-columns: 1fr;
+  }
+  .auth__form .cartao--form {
+    padding: 22px 18px;
+  }
+  .pagina {
+    padding: 20px 14px;
+  }
+  .empresa-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .topo__conteudo {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+  .marca {
+    display: inline-flex;
+  }
+  .topo__links {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    padding: 2px 0;
+  }
+  .topo__links a {
+    white-space: nowrap;
+  }
+  .topo__usuario {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .empresa-resumo {
+    grid-template-columns: 1fr 1fr;
+  }
+  .empresa-resumo__card {
+    padding: 14px;
+  }
+  .empresa-resumo__valor {
+    font-size: 23px;
+  }
+}

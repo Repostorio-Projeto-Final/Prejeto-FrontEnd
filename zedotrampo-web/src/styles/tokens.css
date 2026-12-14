@@ -1,85 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-
 :root {
-  /* ==========================================================================
-     Design System Base — Estilo Figma + Identidade Laranja & Grafite
-     ========================================================================== */
-
   /* Tipografia */
   --fonte-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --fonte-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Identidade principal: Laranja vibrante + Grafite de alto contraste */
-  --laranja-principal: #ea580c;
-  --laranja-hover: #c2410c;
-  --laranja-brilho: #ff7a1a;
-  --laranja-suave: #fff3e6;
-  --laranja-borda: #fdba74;
-  --laranja-texto-suave: #9a3412;
-  --texto-no-laranja: #ffffff;
+  /* Identidade Zé do Trampo — Paleta Laranja Padrão */
+  --laranja: #f97316;
+  --laranja-escuro: #ea580c;
+  --laranja-vibrante: #fb923c;
+  --laranja-claro: #fff3e8;
+  --laranja-suave: #fff7ed;
+  --laranja-borda: #fed7aa;
 
-  /* Mapeamento automático para todos os módulos do sistema */
-  --amarelo: var(--laranja-principal);
-  --amarelo-escuro: var(--laranja-hover);
-  --amarelo-suave: var(--laranja-suave);
+  /* Aliases de compatibilidade para módulos existentes */
+  --amarelo: var(--laranja);
+  --amarelo-escuro: var(--laranja-escuro);
+  --amarelo-suave: var(--laranja-claro);
   --amarelo-borda: var(--laranja-borda);
-  --texto-no-amarelo: var(--texto-no-laranja);
+  --texto-no-amarelo: #ffffff;
+  --vermelho: var(--laranja);
+  --vermelho-escuro: var(--laranja-escuro);
+  --vermelho-claro: var(--laranja-claro);
 
-  --grafite: #111318;
-  --grafite-hover: #232730;
-
-  /* Superfícies neutras frias e bordas hairline estilo Figma */
-  --tinta: #111318;
-  --tinta-secundaria: #374151;
+  /* Neutros limpos de alto contraste */
+  --grafite: #172033;
+  --grafite-hover: #253449;
+  --tinta: #172033;
+  --tinta-secundaria: #334155;
   --muted: #64748b;
   --muted-claro: #94a3b8;
-  --linha: #e2e5ec;
-  --linha-forte: #cbd2df;
-  --fundo: #f4f5f7;
-  --superficie-sutil: #f8f9fb;
+  --linha: #e5eaf1;
+  --linha-forte: #d5dce6;
+  --fundo: #f3f6fa;
+  --superficie-sutil: #f8fafc;
   --branco: #ffffff;
 
-  /* Cores semânticas e de apoio (Figma UI + Mapas) */
+  /* Cores semânticas e mapas */
   --azul-figma: #0d99ff;
   --azul-rota: #2563eb;
   --azul-escuro: #1d4ed8;
   --azul-claro: #ebf5ff;
 
   --petroleo: #0f766e;
-  --verde: #0f9d58;
-  --verde-escuro: #0b7a43;
-  --verde-claro: #e6f7ee;
+  --verde: #16a34a;
+  --verde-escuro: #15803d;
+  --verde-claro: #dcfce7;
 
-  --estrela: #f59e0b;
-  --ambar-claro: #ffedd5;
-  --ambar-texto: #9a3412;
+  --ambar-claro: #fef3c7;
+  --ambar-texto: #92400e;
 
   --erro: #dc2626;
   --erro-escuro: #b91c1c;
   --erro-claro: #fee2e2;
 
-  /* Aliases de compatibilidade para módulos existentes */
-  --laranja: var(--laranja-principal);
-  --laranja-escuro: var(--laranja-hover);
-  --laranja-claro: var(--laranja-suave);
-  --vermelho: var(--laranja-principal);
-  --vermelho-escuro: var(--laranja-hover);
-  --vermelho-claro: var(--laranja-suave);
-
   /* Raios de borda */
   --raio-xs: 6px;
-  --raio-sm: 8px;
-  --raio: 12px;
-  --raio-lg: 16px;
-  --raio-xl: 20px;
+  --raio-sm: 10px;
+  --raio: 14px;
+  --raio-lg: 18px;
+  --raio-xl: 22px;
   --raio-pill: 999px;
 
-  /* Elevação limpa estilo Figma */
-  --sombra-xs: 0 1px 2px rgba(17, 19, 24, 0.05);
-  --sombra: 0 1px 3px rgba(17, 19, 24, 0.06), 0 4px 14px rgba(17, 19, 24, 0.04);
-  --sombra-md: 0 6px 20px rgba(17, 19, 24, 0.08), 0 2px 6px rgba(17, 19, 24, 0.04);
-  --sombra-lg: 0 16px 40px rgba(17, 19, 24, 0.14), 0 4px 12px rgba(17, 19, 24, 0.06);
-  --sombra-amarela: 0 4px 14px rgba(234, 88, 12, 0.32);
+  /* Elevações suaves */
+  --sombra-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --sombra: 0 3px 12px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sombra-md: 0 12px 30px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --sombra-lg: 0 20px 48px rgba(15, 23, 42, 0.14);
+  --sombra-laranja: 0 6px 16px rgba(249, 115, 22, 0.24);
+  --sombra-amarela: var(--sombra-laranja);
 
   color-scheme: light;
 }
@@ -89,7 +76,8 @@ html[data-densidade='compacta'] .busca__lista {
   gap: 8px;
 }
 
-html[data-densidade='compacta'] .servico {
+html[data-densidade='compacta'] .servico,
+html[data-densidade='compacta'] .card-servico {
   padding: 12px 14px;
 }
 

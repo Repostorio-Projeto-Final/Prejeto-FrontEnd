@@ -157,7 +157,7 @@
 .campo textarea:focus {
   border-color: var(--grafite);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.28);
+  box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.38);
 }
 
 .campo--inline {
@@ -302,7 +302,7 @@
   border-color: var(--amarelo);
   color: var(--texto-no-amarelo);
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.30);
+  box-shadow: 0 2px 6px rgba(255, 204, 0, 0.32);
 }
 
 .chip--ativo:hover {
@@ -338,7 +338,7 @@
 .selo--aberto {
   background: var(--amarelo-suave);
   border-color: var(--amarelo-borda);
-  color: var(--laranja-texto-suave);
+  color: #854d0e;
 }
 
 .selo--aceito {
@@ -419,7 +419,7 @@
 
 .estrela--on,
 .estrela:hover {
-  color: var(--estrela);
+  color: var(--amarelo-escuro);
 }
 
 /* ---------- toasts (notificações flutuantes estilo 99) ---------- */
@@ -460,7 +460,7 @@
 
 .toast--aviso {
   background: var(--amarelo-suave);
-  color: var(--laranja-texto-suave);
+  color: #713f12;
   border-color: var(--amarelo-borda);
 }
 

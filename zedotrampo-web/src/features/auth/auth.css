@@ -80,7 +80,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--amarelo);
-  box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.26);
+  box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.18);
   flex-shrink: 0;
 }
 
@@ -200,3 +200,27 @@
   background: var(--amarelo-suave);
   color: var(--grafite);
 }
+
+
+/* Auth views — editorial split, warm orange brand */
+.auth { min-height:100vh; grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr); background:#f3f6fa; }
+.auth__marca { overflow:hidden; background:
+  radial-gradient(circle at 82% 18%,rgba(249,115,22,.25),transparent 30%),
+  radial-gradient(circle at 10% 90%,rgba(251,146,60,.16),transparent 32%),
+  linear-gradient(145deg,#172033 0%,#202c40 58%,#111827 100%); border-right:0; padding:clamp(32px,6vw,88px); }
+.auth__marca::after { content:""; position:absolute; width:360px;height:360px;right:-130px;bottom:-140px;border:1px solid rgba(251,146,60,.22);border-radius:50%;box-shadow:0 0 0 40px rgba(251,146,60,.04),0 0 0 80px rgba(251,146,60,.025);pointer-events:none; }
+.auth__marca-nome { background:linear-gradient(135deg,#fb923c,#ea580c); color:#fff; box-shadow:0 8px 22px rgba(249,115,22,.22); padding:8px 16px; }
+.auth__marca h1 { max-width:480px; font-size:clamp(38px,4.4vw,58px); line-height:1.04; letter-spacing:-.055em; }
+.auth__lema { max-width:430px; color:#cbd5e1; font-size:16px; }
+.auth__lista { margin-top:18px; gap:12px; }
+.auth__lista li { border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.055); border-radius:14px; padding:14px 16px; }
+.auth__ponto { background:#fb923c; box-shadow:0 0 0 4px rgba(249,115,22,.17); }
+.auth__form { padding:clamp(24px,5vw,70px); }
+.auth__form .cartao--form { width:min(100%,510px); padding:clamp(24px,3vw,38px); border:1px solid #e5eaf1; border-radius:22px; box-shadow:0 14px 38px rgba(15,23,42,.07); gap:22px; }
+.auth__cabeca h2 { font-size:29px; letter-spacing:-.045em; }
+.auth__subtitulo { font-size:14px; color:#64748b; }
+.abas { background:#f8fafc; border-color:#e5eaf1; border-radius:14px; }
+.aba { border-radius:10px; padding:11px 12px; }
+.aba--ativa { background:linear-gradient(135deg,#fb923c,#f97316); color:#fff; box-shadow:0 4px 12px rgba(249,115,22,.18); }
+.auth__consentimento { background:#fff7ed; border-color:#fed7aa; border-radius:12px; }
+.auth__form .rodape-form a { text-decoration-color:#fb923c; }

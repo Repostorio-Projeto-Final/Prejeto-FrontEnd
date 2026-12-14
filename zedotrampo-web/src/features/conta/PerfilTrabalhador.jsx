@@ -99,9 +99,6 @@ export default function PerfilTrabalhador() {
         raioMaxKm: novoRaio,
       });
       if (atualizado?.reputacao) setReputacao(atualizado.reputacao);
-    } catch {
-      /* Mantém atualização local se o endpoint PUT ainda não existir no back-end */
-    } finally {
       salvarBusca({ bairroId: novoBairroId, raio: novoRaio });
       atualizarUsuario({
         telefone: telefone.trim(),
@@ -109,9 +106,12 @@ export default function PerfilTrabalhador() {
         bairro: bairroObj?.nome || '',
         raioMaxKm: novoRaio,
       });
-      setSalvando(false);
       setEditando(false);
       toast?.mostrarSucesso('Preferências atualizadas. A busca de serviços já usa os novos valores.');
+    } catch (e) {
+      setErro(e?.message || 'Não foi possível atualizar seus dados agora.');
+    } finally {
+      setSalvando(false);
     }
   }
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../services/apiClient';
 import { useAuth } from '../../context/AuthContext';
@@ -82,6 +82,18 @@ export default function EmpresaServicos() {
     toast?.mostrarSucesso(mensagem);
   }
 
+  const resumo = useMemo(() => {
+    const abertos = servicos.filter((s) => s.status === 'ABERTO').length;
+    const ativos = servicos.filter(
+      (s) => s.status === 'ACEITO' || s.status === 'EM_ANDAMENTO'
+    ).length;
+    const concluidos = servicos.filter((s) => s.status === 'CONCLUIDO').length;
+    const totalInvestido = servicos
+      .filter((s) => s.status === 'CONCLUIDO')
+      .reduce((acc, s) => acc + Number(s.valor || 0), 0);
+    return { abertos, ativos, concluidos, totalInvestido };
+  }, [servicos]);
+
   const abaAtual = ABAS.find((a) => a.id === aba);
   const visiveis = servicos.filter(abaAtual.filtro);
 
@@ -96,6 +108,27 @@ export default function EmpresaServicos() {
           + Publicar serviço
         </Link>
       </div>
+
+      {estado === 'ok' && servicos.length > 0 && (
+        <section className="empresa-resumo" aria-label="Resumo dos serviços da empresa">
+          <div className="empresa-resumo__card">
+            <span className="empresa-resumo__rotulo">Abertos</span>
+            <strong className="empresa-resumo__valor">{resumo.abertos}</strong>
+          </div>
+          <div className="empresa-resumo__card">
+            <span className="empresa-resumo__rotulo">Aceitos / Em andamento</span>
+            <strong className="empresa-resumo__valor">{resumo.ativos}</strong>
+          </div>
+          <div className="empresa-resumo__card">
+            <span className="empresa-resumo__rotulo">Concluídos</span>
+            <strong className="empresa-resumo__valor">{resumo.concluidos}</strong>
+          </div>
+          <div className="empresa-resumo__card empresa-resumo__card--destaque">
+            <span className="empresa-resumo__rotulo">Valor concluído</span>
+            <strong className="empresa-resumo__valor">{moeda(resumo.totalInvestido)}</strong>
+          </div>
+        </section>
+      )}
 
       <div className="chips" role="tablist" aria-label="Filtrar serviços da empresa">
         {ABAS.map((a) => (

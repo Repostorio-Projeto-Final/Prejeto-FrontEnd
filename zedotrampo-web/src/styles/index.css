@@ -13,3 +13,6 @@
 
 /* Breakpoints consolidados (mantidos por último para preservar a cascata) */
 @import './responsividade.css';
+
+/* Redesign laranja JOBS-inspired — sobreposição visual */
+@import './redesign.css';

@@ -1,4 +1,4 @@
-/* ---------- perfil, publicação e configurações do sistema (Figma + Laranja) ---------- */
+/* ---------- perfil, configurações e painel da empresa (Figma + 99) ---------- */
 .perfil {
   display: grid;
   gap: 18px;
@@ -39,9 +39,9 @@
   letter-spacing: 0.04em;
   padding: 3px 9px;
   border-radius: var(--raio-pill);
-  background: var(--laranja-suave);
-  color: var(--laranja-texto-suave);
-  border: 1px solid var(--laranja-borda);
+  background: var(--amarelo-suave);
+  color: #854d0e;
+  border: 1px solid var(--amarelo-borda);
 }
 
 .perfil__secao-cabeca {
@@ -76,7 +76,7 @@
 .perfil .dados input:focus {
   border-color: var(--grafite);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.25);
+  box-shadow: 0 0 0 3px rgba(255, 204, 0, 0.35);
 }
 
 .perfil__acoes-edicao {
@@ -92,6 +92,52 @@
   border-top: 1px solid var(--linha);
   padding-top: 16px;
   margin-top: 4px;
+}
+
+/* ---------- resumo operacional do painel da empresa ---------- */
+.empresa-resumo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.empresa-resumo__card {
+  display: grid;
+  gap: 4px;
+  padding: 15px 16px;
+  border-radius: var(--raio-lg);
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  box-shadow: var(--sombra-xs);
+}
+
+.empresa-resumo__card--destaque {
+  background: var(--grafite);
+  border-color: var(--grafite);
+  color: var(--branco);
+}
+
+.empresa-resumo__card--destaque .empresa-resumo__rotulo {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.empresa-resumo__card--destaque .empresa-resumo__valor {
+  color: var(--amarelo);
+}
+
+.empresa-resumo__rotulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.empresa-resumo__valor {
+  font-family: var(--fonte-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- seções do formulário de publicação ---------- */
@@ -110,7 +156,7 @@
 /* ---------- configurações do sistema ---------- */
 .config-bloco {
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 
 .config-bloco__cabeca {
@@ -121,23 +167,12 @@
   flex-wrap: wrap;
 }
 
-.config-bloco__cabeca h3 {
-  font-family: var(--fonte-display);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--tinta);
-}
-
 .config-badge {
-  background: var(--laranja-suave);
-  color: var(--laranja-texto-suave);
-  border: 1px solid var(--laranja-borda);
-  font-family: var(--fonte-display);
-  font-size: 11px;
+  background: var(--amarelo-suave);
+  color: #854d0e;
+  border: 1px solid var(--amarelo-borda);
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   padding: 4px 10px;
   border-radius: var(--raio-pill);
 }
@@ -153,75 +188,22 @@
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 14px 16px;
+  padding: 13px 15px;
   border-radius: var(--raio);
   background: var(--superficie-sutil);
   border: 1px solid var(--linha);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.config-item:hover {
-  border-color: var(--linha-forte);
-  background: var(--branco);
-}
-
-.config-item__texto {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  flex: 1 1 240px;
-}
-
-.config-item__texto strong {
-  font-size: 14.5px;
-  color: var(--tinta);
 }
 
 .config-item--toggle {
   cursor: pointer;
 }
 
-/* Switch acessível sobre checkbox nativo */
 .config-item--toggle input[type='checkbox'] {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  width: 44px;
-  height: 24px;
-  border-radius: var(--raio-pill);
-  background: var(--linha-forte);
-  border: 1px solid transparent;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.config-item--toggle input[type='checkbox']::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  background: var(--branco);
-  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.25);
-  transition: transform 0.18s ease, background-color 0.18s ease;
-}
-
-.config-item--toggle input[type='checkbox']:checked {
-  background: var(--laranja-principal);
-  border-color: var(--laranja-principal);
-}
-
-.config-item--toggle input[type='checkbox']:checked::after {
-  transform: translateX(20px);
-  background: var(--branco);
-}
-
-.config-item--toggle input[type='checkbox']:focus-visible {
-  outline: 3px solid rgba(234, 88, 12, 0.35);
-  outline-offset: 2px;
+  accent-color: var(--grafite);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .config-acoes {
@@ -230,13 +212,22 @@
   flex-wrap: wrap;
 }
 
+@media (max-width: 820px) {
+  .empresa-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 520px) {
+  .empresa-resumo {
+    grid-template-columns: 1fr;
+  }
+
   .perfil__acoes-edicao {
     justify-content: stretch;
   }
 
-  .perfil__acoes-edicao .btn,
-  .config-acoes .btn {
+  .perfil__acoes-edicao .btn {
     flex: 1 1 auto;
   }
 }

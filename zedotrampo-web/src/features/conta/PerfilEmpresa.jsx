@@ -81,18 +81,18 @@ export default function PerfilEmpresa() {
         bairroId: novoBairroId,
       });
       if (atualizado?.reputacao) setReputacao(atualizado.reputacao);
-    } catch {
-      /* Mantém atualização local se o endpoint PUT ainda não existir no back-end */
-    } finally {
       atualizarUsuario({
         nome: razaoSocial.trim(),
         telefone: telefone.trim(),
         bairroId: novoBairroId,
         bairro: bairroObj?.nome || '',
       });
-      setSalvando(false);
       setEditando(false);
       toast?.mostrarSucesso('Dados da empresa atualizados.');
+    } catch (e) {
+      setErro(e?.message || 'Não foi possível atualizar os dados da empresa agora.');
+    } finally {
+      setSalvando(false);
     }
   }
 
